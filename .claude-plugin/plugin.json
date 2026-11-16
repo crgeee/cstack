@@ -1,7 +1,0 @@
-{
-  "name": "cstack",
-  "description": "Shared agent skills for our repos: correct repeated mistakes, interrogate diffs with proof, blast radius, prove it works, verify skills, root cause, decision log.",
-  "version": "0.1.0",
-  "author": { "name": "crgeee" },
-  "license": "MIT"
-}

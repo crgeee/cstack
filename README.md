@@ -1,42 +1,29 @@
 # cstack
 
-Shared agent skills for our repos. Each skill is one Markdown file an agent (Claude Code, Codex or any other) reads and follows. Repo-specific rules stay in each repo's `AGENTS.md`; cstack holds what is the same everywhere.
+The thin shared layer our repos put on top of [pstack](https://github.com/cursor/plugins/tree/main/pstack). pstack gives the method and is used as published, not rewritten. cstack holds only what pstack cannot:
 
-## Skills
-
-| Skill | Use it when |
+| Part | What it is |
 |---|---|
-| [correct](skills/correct/SKILL.md) | The owner corrects a mistake that has happened before: turn it into a check, not a note. |
-| [interrogate](skills/interrogate/SKILL.md) | Before merging a risky change: report only defects proven by a failing test or repro. |
-| [blast-radius](skills/blast-radius/SKILL.md) | "What could this break?" Find the one fact a change is safe because of and prove it. |
-| [prove-it-works](skills/prove-it-works/SKILL.md) | Before saying done, and after every merge that changes behavior: check the real thing. |
-| [create-verify-skill](skills/create-verify-skill/SKILL.md) | A repo has no scripted way to drive the real app and capture evidence. |
-| [root-cause](skills/root-cause/SKILL.md) | Any bug, failed run or flaky test, before proposing a fix. |
-| [decision-log](skills/decision-log/SKILL.md) | Long or unattended runs the owner reviews afterwards. |
+| `pstack.pin.json` | The one pstack revision and checksum every repo and agent uses. |
+| `scripts/setup-pstack.mjs` | Downloads that revision once into `~/.cache/cstack`, checks the SHA-256, prints the skills path. `--offline` fails instead of downloading. |
+| `overlay/house-rules.md` | Our rules that apply in every repo and win over a pstack skill. |
+
+Shared tooling (lint rules, baseline helpers, orchestration scripts) moves here as it is extracted from a repo.
 
 ## Use in a repo
 
-**Claude Code:** add the marketplace once, then install the plugin.
+1. Clone cstack beside your projects (or add it as a submodule at a tag).
+2. In the repo's `AGENTS.md`: "Run `node <path>/cstack/scripts/setup-pstack.mjs`, read `overlay/house-rules.md`, then the pstack skills the task needs."
+3. Reference a cstack **tag**, so a pin bump reaches the repo only when the repo moves its tag.
 
-```
-/plugin marketplace add crgeee/cstack
-/plugin install cstack@cstack
-```
+Works the same for Claude Code, Codex and Cursor: all read the same files.
 
-**Codex and other agents:** clone this repo beside your projects and point the repo's `AGENTS.md` at the skills you want, for example:
+## Maintain
 
-```
-Shared skills: ~/Projects/cstack/skills/<name>/SKILL.md (correct, interrogate, blast-radius, prove-it-works, root-cause).
-```
-
-**Repo-specific versions:** when a repo needs its own paths, guards or limits in a skill, keep a short local skill that names those and defers to the cstack skill for the method.
-
-## Rules for changing cstack
-
-- A skill is method, not project facts. No repo paths, secrets, names or data.
-- Change a skill only for a reason that showed up in real work; say which in the commit.
-- Keep each skill short enough to read in a minute.
+- **Bump the pin** deliberately: read the upstream diff between the old and new revision first (these are instructions our agents will follow), note anything that conflicts with the house rules, then update `revision`, `sha256` and `pinned`, and tag a release. The script prints the digest it got when the checksum does not match.
+- **House rules grow only from real incidents.** Name the incident in the commit.
+- **Nothing project-specific** here: no repo paths, secrets, names or data.
 
 ## Credit
 
-Several skills are adapted from pstack (github.com/cursor/plugins), Copyright (c) 2026 Lauren Tan, MIT License. Each adapted file says so on its last line.
+pstack is by Lauren Tan, MIT License. cstack does not copy its files; it pins and downloads them.
