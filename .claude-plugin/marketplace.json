@@ -1,0 +1,11 @@
+{
+  "name": "cstack",
+  "owner": { "name": "crgeee" },
+  "plugins": [
+    {
+      "name": "cstack",
+      "source": "./",
+      "description": "Shared agent skills for our repos."
+    }
+  ]
+}
