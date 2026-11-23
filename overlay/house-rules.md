@@ -20,6 +20,14 @@ Read this before any pstack skill. pstack gives the method; these rules are ours
 - `no-comments`: follow the repo's own lint rule and lower-only allowance where one exists.
 - Verification that touches a live system refuses to run inside that system's quiet windows.
 
+## Apps shipped through stores
+
+How the limits above apply to mobile apps:
+
+- Production writes include publishing an over-the-air update to a production channel, starting a paid cloud build and submitting to App Review or Play review. Each needs the owner's yes for that release; a yes for one release does not carry to the next.
+- Prices, what a paid plan unlocks, and anything users are charged for are owner-gated.
+- A path that only runs on a device (native modules, purchases, health data, background alerts) is `NOT VERIFIED` when it was checked only in a web export, a simulator or unit tests. Say which device check is still owed.
+
 ## Where things live
 
 - Method: the pinned pstack skills (`node scripts/setup-pstack.mjs` prints the path).

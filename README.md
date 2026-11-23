@@ -5,7 +5,7 @@ The thin shared layer our repos put on top of [pstack](https://github.com/cursor
 | Part | What it is |
 |---|---|
 | `pstack.pin.json` | The one pstack revision and checksum every repo and agent uses. |
-| `scripts/setup-pstack.mjs` | Downloads that revision once into `~/.cache/cstack`, checks the SHA-256, prints the skills path. `--offline` fails instead of downloading. |
+| `scripts/setup-pstack.mjs` | Downloads that revision once into `~/.cache/cstack`, checks the SHA-256, prints the skills path. Where the archive host is blocked (some cloud agent sandboxes), it fetches the pinned commit over git instead; a checksum mismatch never falls back. `--offline` fails instead of downloading. |
 | `overlay/house-rules.md` | Our rules that apply in every repo and win over a pstack skill. |
 
 Shared tooling (lint rules, baseline helpers, orchestration scripts) moves here as it is extracted from a repo.
