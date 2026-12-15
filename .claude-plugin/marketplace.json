@@ -1,0 +1,16 @@
+{
+  "name": "cstack",
+  "owner": {
+    "name": "cstack maintainers"
+  },
+  "plugins": [
+    {
+      "name": "cstack",
+      "source": "./",
+      "description": "Incident-backed delivery rules and checks with a reviewed pstack pin."
+    }
+  ],
+  "metadata": {
+    "description": "Shared engineering skills, checks, and the reviewed pstack pin."
+  }
+}
