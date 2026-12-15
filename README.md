@@ -7,6 +7,7 @@ The thin shared layer our repos put on top of [pstack](https://github.com/cursor
 | `pstack.pin.json` | The one pstack revision and checksum every repo and agent uses. |
 | `scripts/setup-pstack.mjs` | Downloads that revision once into `~/.cache/cstack`, checks the SHA-256, prints the skills path. `--offline` fails instead of downloading. |
 | `overlay/house-rules.md` | Our rules that apply in every repo and win over a pstack skill. |
+| `scripts/check-repo-growth.mjs` | Fails a change that adds more than a byte budget of new or binary files outside allowed folders, or pushes the checkout over its budget. Configure with `.repo-growth.json` (`base`, `maxAddedBytes`, `maxFileBytes`, `allow`, `checkoutBudgetBytes`). |
 
 Shared tooling (lint rules, baseline helpers, orchestration scripts) moves here as it is extracted from a repo.
 
