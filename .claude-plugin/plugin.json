@@ -1,0 +1,8 @@
+{
+  "name": "cstack",
+  "version": "0.3.0",
+  "description": "Incident-backed delivery rules and checks with a reviewed pstack pin.",
+  "repository": "https://github.com/crgeee/cstack",
+  "license": "MIT",
+  "author": { "name": "cstack maintainers" }
+}

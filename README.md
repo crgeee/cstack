@@ -1,30 +1,135 @@
 # cstack
 
-The thin shared layer our repos put on top of [pstack](https://github.com/cursor/plugins/tree/main/pstack). pstack gives the method and is used as published, not rewritten. cstack holds only what pstack cannot:
+cstack is a shared engineering harness for Claude Code, Codex and Cursor.
+It records incidents that changed how we work and pairs the resulting rules
+with checks. [pstack](https://github.com/cursor/plugins/tree/main/pstack)
+supplies the underlying methods. cstack downloads a reviewed revision and
+keeps the upstream skills intact.
 
-| Part | What it is |
-|---|---|
-| `pstack.pin.json` | The one pstack revision and checksum every repo and agent uses. |
-| `scripts/setup-pstack.mjs` | Downloads that revision once into `~/.cache/cstack`, checks the SHA-256, prints the skills path. `--offline` fails instead of downloading. |
-| `overlay/house-rules.md` | Our rules that apply in every repo and win over a pstack skill. |
-| `scripts/check-repo-growth.mjs` | Fails a change that adds more than a byte budget of new or binary files outside allowed folders, or pushes the checkout over its budget. Configure with `.repo-growth.json` (`base`, `maxAddedBytes`, `maxFileBytes`, `allow`, `checkoutBudgetBytes`). |
+## Install
 
-Shared tooling (lint rules, baseline helpers, orchestration scripts) moves here as it is extracted from a repo.
+Use Node.js 24. Git is required for repository tools, `gh` with repository
+access for PR checks, and `curl` and `tar` for pstack setup.
 
-## Use in a repo
+### Claude Code
 
-1. Clone cstack beside your projects (or add it as a submodule at a tag).
-2. In the repo's `AGENTS.md`: "Run `node <path>/cstack/scripts/setup-pstack.mjs`, read `overlay/house-rules.md`, then the pstack skills the task needs."
-3. Reference a cstack **tag**, so a pin bump reaches the repo only when the repo moves its tag.
+With Git access to this repository, run these commands in Claude Code.
 
-Works the same for Claude Code, Codex and Cursor: all read the same files.
+```text
+/plugin marketplace add crgeee/cstack
+/plugin install cstack
+```
+
+On current Claude Code, `/plugin install cstack --marketplace crgeee/cstack`
+is the one-step equivalent. Use `/cstack:setup-pstack` to locate upstream skills
+and `/cstack:pr-queue` to inspect the delivery queue. Plugin skills are
+namespaced under `cstack`. Its Bash hook gives advisory warnings without
+changing the normal permission flow. It recognizes ordinary literal
+`git add`, `git commit` and `gh pr create` invocations. Shell expansions,
+aliases and wrappers still need the repository and queue checks.
+
+For a repository-wide pin and CI, follow the same steps below. If a marketplace
+copy and a repository pin differ, use the repository's checked-in pin for
+project work.
+
+### Codex and Cursor
+
+Clone cstack with an account that can read this repository. Check out a released
+tag, then run the installer against the target repository. Use `v0.3.0` once it
+has been published.
+
+```sh
+gh repo clone crgeee/cstack /path/to/cstack
+git -C /path/to/cstack checkout --detach v0.3.0
+node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.3.0 --dry-run
+node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.3.0
+```
+
+Review and commit the pinned files under `.cstack/`, the marked `AGENTS.md`
+block, `.cstack.json`, `.repo-growth.json` and the generated GitHub Actions
+workflow. The installer preserves existing agent instructions and growth
+settings. The checked-in snapshot lets consumer CI run without credentials
+for the cstack repository.
+
+Codex and Cursor discover the instructions in the consumer's `AGENTS.md`.
+The block points to the same skills used by the Claude Code plugin. Read
+the [house rules](overlay/house-rules.md) first, then follow the skills relevant
+to the task. Run `node .cstack/scripts/setup-pstack.mjs` for the pinned upstream
+skills path.
+
+## Checks in a consumer repo
+
+| Check | How to use it |
+| --- | --- |
+| PR queue | `node .cstack/scripts/pr-queue.mjs --max 3` lists blockers and exits 1 above the limit. `--count-only` skips blocker details. `--repo OWNER/REPO` selects another repo. |
+| Repository growth | `node .cstack/scripts/check-repo-growth.mjs` checks new and changed binary files, plus the tracked checkout size if configured. `.repo-growth.json` controls the base, file and change limits, allowlist and checkout budget. Set `checkoutBudgetBytes` for your repo. `REPO_GROWTH_BASE` overrides the base in CI. |
+| Quiet host | `node .cstack/scripts/wait-quiet.mjs --path .` checks Linux or macOS load, memory and disk. Defaults are one-minute load at most the logical CPU count, 20% available memory and 10 GiB free. Use `--timeout 0` for one sample. Tune with `--max-load`, `--min-memory` and `--min-disk-gib`. |
+| Worktrees | `node .cstack/scripts/worktree.mjs list` lists checkouts. Set `CSTACK_WORKTREE_ROOT` to a directory on the excluded volume before using `new BRANCH` or `remove PATH`. `--base REF` defaults to `origin/main`. The default maximum is four linked worktrees per repo. |
+| Available releases | `node .cstack/scripts/release.mjs` warns if a newer stable tag exists. Run it locally with `gh` authenticated to cstack. |
+
+Set `maxOpenPRs` and `maxWorktrees` in `.cstack.json` to tighten the local
+limits. The generated workflow checks the snapshot version and runs the growth and queue
+checks against pull requests.
+
+## Use pstack methods
+
+| Upstream skill | When to use it |
+| --- | --- |
+| `/reframe` | A brief is vague or uses local terms. Identify plausible problem definitions, learn the established terms and use them to rewrite the brief. |
+| `/no-prose` | Agent instructions repeat checks or code. Move enforceable rules into structure, then test whether the remaining prose helps. |
+| `/correct` and `/reflect` | Investigate recurring mistakes and turn durable lessons into checks or skill updates. |
+| `/statechart` | Verify a state transition, lifecycle invariant or proof with the repo's supported toolchain. |
+
+These names refer to the upstream skills. Read the corresponding `SKILL.md`
+from the path printed by setup. Use the client command only if the pinned skill
+has been registered there. A client or tool named in pstack may be unavailable
+in another harness. Use the capabilities you actually have and record any
+verification you could not run.
+
+Setup uses the archive SHA-256 in [pstack.pin.json](pstack.pin.json). If the
+archive download is unreachable, setup can fetch the exact pinned Git commit
+and verify its Git objects. A checksum mismatch stops setup. Set
+`CSTACK_NO_GIT_FALLBACK=1` with a fresh `CSTACK_CACHE` to require archive
+verification. After successful setup, `--offline` reuses the cache.
 
 ## Maintain
 
-- **Bump the pin** deliberately: read the upstream diff between the old and new revision first (these are instructions our agents will follow), note anything that conflicts with the house rules, then update `revision`, `sha256` and `pinned`, and tag a release. The script prints the digest it got when the checksum does not match.
-- **House rules grow only from real incidents.** Name the incident in the commit.
-- **Nothing project-specific** here: no repo paths, secrets, names or data.
+Run `npm ci` after cloning or when `package-lock.json` changes. Then run
+`npm test` for every check. GitHub runs the same two commands on pull requests.
+Tool versions are listed in `package.json` and locked in `package-lock.json`.
 
-## Credit
+| What to do | Command | How often |
+| --- | --- | --- |
+| Add a learning. Use the [learnings intake skill](skills/learnings-intake/SKILL.md). Record the incident and check in the source repo first, then add the reusable rule, incident and check to the relevant cstack skill. | `npm test` | When an incident changes how we work |
+| Review a pstack update issue. Follow its compare link to open the PR, then review the changed instructions against the [house rules](overlay/house-rules.md). Merge when CI passes, the archive verifies and the instructions fit the rules. Close the issue after merging or declining the update. | `node scripts/pstack-diff.mjs OLD NEW` using the revisions from the issue | When the weekly workflow opens a review issue |
+| Update tools. Review the Dependabot PR and merge it when CI is green. | `npm ci` and `npm test` to check locally | Weekly PRs, after a 7-day wait for new versions |
+| Cut a release. Commit the notes under `Unreleased` in the [changelog](CHANGELOG.md). The release script moves them under the new version, updates the package and plugin versions, commits the changes and creates the matching `v` tag. | `npm run release -- 0.x.y` with the chosen version | When reviewed changes are ready to ship |
 
-pstack is by Lauren Tan, MIT License. cstack does not copy its files; it pins and downloads them.
+The [weekly workflow](.github/workflows/pstack-bump.yml) checks that two downloads
+of the same upstream revision match before proposing a checksum. On the pstack
+update PR, verify the download against that checksum with a fresh cache.
+
+```sh
+CSTACK_CACHE="$(mktemp -d)" CSTACK_NO_GIT_FALLBACK=1 node scripts/setup-pstack.mjs
+```
+
+Release from a clean, up-to-date `main` after `npm test` passes. Publish the
+release commit and its tag together with `git push --atomic origin main v0.x.y`.
+Consumers rerun the installer from the published tag.
+
+Open **Run all repository checks** in the CI log to see which check failed.
+Use the command in its row to rerun it after fixing the problem.
+
+| CI log entry | What it checks and how to fix it | Rerun |
+| --- | --- | --- |
+| Repository tools behave as expected | Tests exercise the scripts and installer. Read the failing test and its error, then fix the reported behavior. | `npm run test:unit` |
+| Plugin files are valid | Claude checks the plugin and marketplace manifests and plugin components. Fix the file or entry named in the error. | `npm run validate:plugin` |
+| Every skill names its incident and check | Each skill needs a name, a description, and nonempty Rule, Incident, Check and Apply sections. Fill in the missing text in the named `SKILL.md`. | `npm run check:skills` |
+| Workflows follow the repository security policy | Correct the reported trigger, action pin, permissions, timeout, or checkout setting. | `npm run lint:workflows` |
+| Markdown follows the formatting rules | Fix the formatting rule at the file and line shown. | `npm run lint:markdown` |
+| Documentation links and headings exist | The destination file, page or linked heading must exist. Correct the path, URL or text after `#`. Retry if the site is temporarily down. | `npm run check:links` |
+
+pstack is distributed under the MIT License. cstack references the published
+skills through the pin.
+
+Report vulnerabilities using the [security policy](SECURITY.md).

@@ -1,0 +1,41 @@
+# Managed by cstack install.mjs
+name: cstack
+
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  cstack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check the installed cstack release
+        run: |
+          node -e '
+            const {release} = require("./.cstack.json");
+            const {version} = require("./.cstack/.claude-plugin/plugin.json");
+            if (release !== "v" + version || release !== require("./.cstack/install-manifest.json").release)
+              throw Error("Reinstall cstack from the configured release tag");
+          '
+      - name: Check repository growth
+        env:
+          REPO_GROWTH_BASE: ${{ github.event.pull_request.base.sha }}
+        run: node .cstack/scripts/check-repo-growth.mjs
+      - name: Check the PR queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .cstack/scripts/pr-queue.mjs --repo "$GITHUB_REPOSITORY" --count-only

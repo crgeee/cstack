@@ -1,7 +1,6 @@
 {
   "source": "https://github.com/cursor/plugins",
-  "revision": "bf0c7cd80abdbf7fe47b634978a7d1b4071f71a7",
-  "sha256": "dfde6b0fed4d9a23ee1ce4d6389edf32cb3f159314ce06ae9d74cd2d84378534",
-  "pinned": "2026-11-16",
-  "note": "Same revision kit-canary pinned. Bump only after reading the upstream diff."
+  "revision": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
+  "sha256": "bb0074968c78e15cbcd4dcd9f064d87e8cd205df02bfb2c28ed2d2e4dccc06b3",
+  "pinned": "2026-12-15"
 }
