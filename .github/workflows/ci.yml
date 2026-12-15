@@ -13,25 +13,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Check out the repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Set up the project's Node.js version
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: '24'
+          node-version-file: package.json
           package-manager-cache: false
-      - run: node --test
-      - name: Validate Claude Code plugin, marketplace, hooks and components
-        run: |
-          npx --yes --package=@anthropic-ai/claude-code@2.1.347 claude plugin validate --strict .claude-plugin/plugin.json
-          npx --yes --package=@anthropic-ai/claude-code@2.1.347 claude plugin validate --strict .claude-plugin/marketplace.json
-          npx --yes --package=@anthropic-ai/claude-code@2.1.347 claude plugin validate --strict .
-      - name: Validate skill incidents and checks
-        run: node scripts/check-skills.mjs
-      - name: Lint Markdown
-        run: npx --yes markdownlint-cli2@0.24.2 '**/*.md'
-      - name: Check Markdown links and fragments
-        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
-        with:
-          args: "--no-progress --include-fragments --max-retries 2 README.md CHANGELOG.md 'commands/*.md' 'overlay/*.md' 'skills/*/SKILL.md'"
-          lycheeVersion: v0.24.2
+      - name: Install the locked check tools
+        run: npm ci
+      - name: Run all repository checks
+        run: npm test

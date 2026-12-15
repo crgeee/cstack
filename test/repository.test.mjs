@@ -3,7 +3,11 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { commit, git, passed, repo, run, scratch, stub } from '../test-support/helpers.mjs';
+
+const { version } = JSON.parse(readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'));
+const release = `v${version}`;
 
 test('growth enforces per-file, total and checkout budgets with literal paths', (t) => {
   const cwd = repo(t);
@@ -37,7 +41,7 @@ test('installer previews without writes, preserves existing settings and is idem
   writeFileSync(agents, '# Existing instructions\r\n\r\nKeep this.\r\n');
   writeFileSync(config, '{"release":"v0.2.0","maxOpenPRs":2,"custom":true}\n');
   writeFileSync(growth, '{"maxFileBytes":99}\n');
-  const dry = run('install.mjs', [cwd, '--dry-run', '--tag', 'v0.3.0']);
+  const dry = run('install.mjs', [cwd, '--dry-run', '--tag', release]);
   passed(dry);
   assert.match(dry.stdout, /Would create .*cstack.yml/);
   assert.equal(existsSync(workflow), false);
@@ -53,12 +57,13 @@ test('installer previews without writes, preserves existing settings and is idem
   assert.match(readFileSync(workflow, 'utf8'), /pr-queue\.mjs/);
   assert.match(run('install.mjs', [cwd]).stdout, /already configured/);
   const installed = join(cwd, '.cstack');
-  assert.equal(JSON.parse(readFileSync(join(installed, 'install-manifest.json'))).release, 'v0.3.0');
+  assert.equal(JSON.parse(readFileSync(join(installed, 'install-manifest.json'))).release, release);
   assert.ok(existsSync(join(installed, 'skills', 'delivery-queue', 'SKILL.md')));
   const actualInstall = spawnSync(process.execPath, [join(installed, 'scripts', 'install.mjs'), cwd], { encoding: 'utf8' });
   passed(actualInstall);
   assert.match(actualInstall.stdout, /already configured/);
-  assert.equal(run('install.mjs', [cwd, '--tag', 'v0.3.1']).status, 2);
+  const nextRelease = release.replace(/\d+$/, (patch) => String(BigInt(patch) + 1n));
+  assert.match(run('install.mjs', [cwd, '--tag', nextRelease]).stderr, /Run the installer from/);
   assert.equal(readFileSync(agents, 'utf8'), first);
 
   const obsolete = join(installed, 'scripts', 'obsolete.mjs');
@@ -115,4 +120,29 @@ console.log(JSON.stringify([[{name:'v0.11.9'}], [{name:'v0.12.0'}, {name:'v1.0.0
   passed(result);
   assert.match(result.stderr, /v0\.12\.0 is available/);
   assert.doesNotMatch(result.stderr, /rc\.1/);
+});
+
+test('preparing a release commits the new versions and notes before tagging', (t) => {
+  const cwd = repo(t);
+  const script = fileURLToPath(new URL('../maintenance/prepare-release.mjs', import.meta.url));
+  const prepare = () => spawnSync(process.execPath, [script, '0.4.0'], { cwd, encoding: 'utf8' });
+  mkdirSync(join(cwd, '.claude-plugin'));
+  writeFileSync(join(cwd, '.claude-plugin/plugin.json'), '{"version":"0.3.0"}\n');
+  writeFileSync(join(cwd, 'package.json'), '{"version":"0.3.0"}\n');
+  writeFileSync(join(cwd, 'package-lock.json'), '{"version":"0.3.0","packages":{"":{"version":"0.3.0"}}}\n');
+  writeFileSync(join(cwd, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n\n- A new check.\n\n## 0.3.0\n\n- Initial.\n');
+  assert.match(prepare().stderr, /Commit your changes/);
+  assert.equal(git(cwd, 'tag', '--list'), '');
+  const before = commit(cwd, 'Add release notes');
+
+  passed(prepare());
+  assert.equal(git(cwd, 'rev-parse', 'v0.4.0^{commit}'), git(cwd, 'rev-parse', 'HEAD'));
+  assert.equal(git(cwd, 'rev-parse', 'HEAD^'), before);
+  for (const file of ['package.json', 'package-lock.json', '.claude-plugin/plugin.json']) {
+    assert.equal(JSON.parse(git(cwd, 'show', `v0.4.0:${file}`)).version, '0.4.0');
+  }
+  assert.equal(JSON.parse(git(cwd, 'show', 'v0.4.0:package-lock.json')).packages[''].version, '0.4.0');
+  assert.match(git(cwd, 'show', 'v0.4.0:CHANGELOG.md'), /## Unreleased\n\n## 0\.4\.0\n\n- A new check./);
+  assert.equal(git(cwd, 'status', '--porcelain'), '');
+  assert.match(prepare().stderr, /Tag v0\.4\.0 already exists/);
 });

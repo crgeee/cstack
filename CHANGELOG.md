@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 0.3.0
 
 - Add the Claude Code marketplace, plugin commands and advisory Bash hooks.
@@ -12,3 +14,6 @@
 - Pin pstack at `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`, with `/reframe`,
   `/no-prose`, revised eval and worker guidance, and statechart updates.
 - Add PR validation and weekly pstack update proposals with a review checklist.
+- Run the same checks locally and in GitHub with `npm test`, pin the check
+  tools in the npm lockfile, and ask Dependabot to propose tool updates.
+- Add a maintainer guide and a command to prepare and tag a release.
