@@ -51,7 +51,8 @@ function warnBinaries(cwd, operation, args) {
   };
 
   if (operation === 'commit') {
-    for (const entry of git(root, 'diff', '--cached', '--numstat', '-z', '--no-renames').split('\0')) {
+    const changes = git(root, 'diff', '--cached', '--numstat', '-z', '--no-renames', '--no-ext-diff', '--no-textconv');
+    for (const entry of changes.split('\0')) {
       const match = /^-\t-\t([\s\S]+)$/.exec(entry);
       if (match) report(match[1], Number(git(root, 'cat-file', '-s', `:${match[1]}`)));
     }
@@ -117,6 +118,7 @@ try {
         let root = directory;
         try { root = git(directory, 'rev-parse', '--show-toplevel').trimEnd(); } catch {}
         const limit = queueLimit(consumerConfig(root).maxOpenPRs);
+        // The remote PR data contributes only a count to the local advisory.
         const count = openPullRequests(directory, repo, false).length;
         if (count >= limit)
           messages.push(`cstack: PR queue is at its limit (${count}/${limit}). Opening another PR would exceed it.`);

@@ -10,13 +10,15 @@
     "test:unit": "node --test",
     "validate:plugin": "claude plugin validate --strict .",
     "check:skills": "node scripts/check-skills.mjs",
+    "lint:workflows": "node maintenance/check-workflows.mjs",
     "lint:markdown": "markdownlint-cli2 \"**/*.md\"",
-    "check:links": "linkinator README.md CHANGELOG.md \"commands/*.md\" \"overlay/*.md\" \"skills/*/SKILL.md\" --markdown --check-fragments --timeout 10000 --retry-errors --retry-errors-count 2",
+    "check:links": "linkinator README.md CHANGELOG.md SECURITY.md \"commands/*.md\" \"overlay/*.md\" \"skills/*/SKILL.md\" --markdown --check-fragments --timeout 10000 --retry-errors --retry-errors-count 2",
     "bump:pstack": "bash maintenance/pstack-bump.sh",
     "release": "node maintenance/prepare-release.mjs"
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.347",
+    "js-yaml": "5.5.0",
     "linkinator": "8.1.0",
     "markdownlint-cli2": "0.24.2"
   },

@@ -4,6 +4,7 @@ const checks = [
   ['Repository tools behave as expected', 'test:unit'],
   ['Plugin files are valid', 'validate:plugin'],
   ['Every skill names its incident and check', 'check:skills'],
+  ['Workflows follow the repository security policy', 'lint:workflows'],
   ['Markdown follows the formatting rules', 'lint:markdown'],
   ['Documentation links and headings exist', 'check:links'],
 ];

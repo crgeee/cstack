@@ -101,14 +101,13 @@ Tool versions are listed in `package.json` and locked in `package-lock.json`.
 | What to do | Command | How often |
 | --- | --- | --- |
 | Add a learning. Use the [learnings intake skill](skills/learnings-intake/SKILL.md). Record the incident and check in the source repo first, then add the reusable rule, incident and check to the relevant cstack skill. | `npm test` | When an incident changes how we work |
-| Review a pstack bump PR. Read the changed instructions and compare them with the [house rules](overlay/house-rules.md). Accept a pin when CI passes, the archive verifies and the instructions fit our rules. Send it back if a conflict is unresolved or a check fails. | `node scripts/pstack-diff.mjs OLD NEW` using the two revisions from the PR | When the weekly workflow opens a PR |
+| Review a pstack update issue. Follow its compare link to open the PR, then review the changed instructions against the [house rules](overlay/house-rules.md). Merge when CI passes, the archive verifies and the instructions fit the rules. Close the issue after merging or declining the update. | `node scripts/pstack-diff.mjs OLD NEW` using the revisions from the issue | When the weekly workflow opens a review issue |
 | Update tools. Review the Dependabot PR and merge it when CI is green. | `npm ci` and `npm test` to check locally | Weekly PRs, after a 7-day wait for new versions |
 | Cut a release. Commit the notes under `Unreleased` in the [changelog](CHANGELOG.md). The release script moves them under the new version, updates the package and plugin versions, commits the changes and creates the matching `v` tag. | `npm run release -- 0.x.y` with the chosen version | When reviewed changes are ready to ship |
 
-On a pstack bump PR, verify the download against the proposed checksum with a
-fresh cache. The [weekly workflow](.github/workflows/pstack-bump.yml) needs
-permission to open PRs, and GitHub may ask a maintainer to approve the CI run.
-[GitHub's token event rules](https://docs.github.com/en/actions/concepts/security/github_token)
+The [weekly workflow](.github/workflows/pstack-bump.yml) checks that two downloads
+of the same upstream revision match before proposing a checksum. On the pstack
+update PR, verify the download against that checksum with a fresh cache.
 
 ```sh
 CSTACK_CACHE="$(mktemp -d)" CSTACK_NO_GIT_FALLBACK=1 node scripts/setup-pstack.mjs
@@ -126,8 +125,11 @@ Use the command in its row to rerun it after fixing the problem.
 | Repository tools behave as expected | Tests exercise the scripts and installer. Read the failing test and its error, then fix the reported behavior. | `npm run test:unit` |
 | Plugin files are valid | Claude checks the plugin and marketplace manifests and plugin components. Fix the file or entry named in the error. | `npm run validate:plugin` |
 | Every skill names its incident and check | Each skill needs a name, a description, and nonempty Rule, Incident, Check and Apply sections. Fill in the missing text in the named `SKILL.md`. | `npm run check:skills` |
+| Workflows follow the repository security policy | Correct the reported trigger, action pin, permissions, timeout, or checkout setting. | `npm run lint:workflows` |
 | Markdown follows the formatting rules | Fix the formatting rule at the file and line shown. | `npm run lint:markdown` |
 | Documentation links and headings exist | The destination file, page or linked heading must exist. Correct the path, URL or text after `#`. Retry if the site is temporarily down. | `npm run check:links` |
 
 pstack is distributed under the MIT License. cstack references the published
 skills through the pin.
+
+Report vulnerabilities using the [security policy](SECURITY.md).

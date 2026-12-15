@@ -10,6 +10,7 @@ import { assertRelease } from './release.mjs';
 const start = '<!-- cstack:start -->';
 const end = '<!-- cstack:end -->';
 const managedWorkflow = '# Managed by cstack install.mjs';
+// Install from the local release checkout. Upstream setup is a separate command.
 const source = fileURLToPath(new URL('../', import.meta.url));
 const manifestPath = '.cstack/install-manifest.json';
 const sharedPaths = ['scripts', 'skills', 'overlay', 'templates', '.claude-plugin/plugin.json',
