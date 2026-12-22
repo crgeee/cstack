@@ -17,7 +17,7 @@
     "release": "node maintenance/prepare-release.mjs"
   },
   "devDependencies": {
-    "@anthropic-ai/claude-code": "2.1.347",
+    "@anthropic-ai/claude-code": "2.1.348",
     "js-yaml": "5.5.0",
     "linkinator": "8.1.0",
     "markdownlint-cli2": "0.24.2"
