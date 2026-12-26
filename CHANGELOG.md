@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add a local artifact check for missing inputs and incorrect target content,
+  with failure tests and release guidance.
+
 ## 0.3.0
 
 - Add the Claude Code marketplace, plugin commands and advisory Bash hooks.

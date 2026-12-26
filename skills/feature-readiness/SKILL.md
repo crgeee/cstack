@@ -33,3 +33,24 @@ export, simulator or unit tests. Name the device check still owed.
 Production OTA updates, paid cloud builds and store submissions need the owner's
 approval for that release. Pricing and changes to paid entitlements are
 owner-gated. Keep production verification read-only or dry-run.
+
+### Check the artifact before a release
+
+A hosted job failed before its setup hook because a required input was missing.
+In another check, changing the selected target left the previous target's
+content in the output. Both passed source-level checks.
+
+- Start from a clean checkout. Check inputs before the earliest step that
+  consumes them. Use the toolchain's parser or dry run for configuration.
+- Declare expected files independently of the output. Run
+  `node .cstack/scripts/check-artifact.mjs ROOT EXPECTED.json` on a source
+  directory or an unpacked artifact. The JSON array accepts relative paths
+  for required nonempty files and objects with `path` and `sha256` for exact
+  bytes. Use a trusted lowercase digest of a small target-specific file.
+- Test the check by removing a required file in a disposable copy and swapping
+  the target-specific file. Both must fail. For multiple targets, build A,
+  B, then A again and check each result against its own expectations.
+- Exercise the packaged entry point. File checks alone cannot verify runtime
+  behavior. Keep provider-specific commands and identifiers in the consumer.
+  Report the last verified stage and check job status before retrying work
+  that could consume shared quota or publish a duplicate.
