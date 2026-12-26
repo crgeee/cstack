@@ -52,3 +52,20 @@ first use. A successful fallback cannot establish that a provider works.
 - For a handoff, state prerequisites and working directory. Cover a fresh
   checkout, authentication on a trusted device, the expected result and where
   to stop before side effects. Skip setup already confirmed by the operator.
+
+### Check the artifact before a release
+
+A hosted job failed before its setup hook because a required input was missing.
+In another check, changing the selected target left the previous target's
+content in the output. Both passed source-level checks.
+
+- Declare expected files independently of the output. Run
+  `node .cstack/scripts/check-artifact.mjs ROOT EXPECTED.json` on a source
+  directory or an unpacked artifact. The JSON array accepts relative paths
+  for required nonempty files and objects with `path` and `sha256` for exact
+  bytes. Use a trusted lowercase digest of a small target-specific file.
+- Test the check by removing a required file in a disposable copy and swapping
+  the target-specific file. Both must fail. For multiple targets, build A,
+  B, then A again and check each result against its own expectations.
+- Exercise the packaged entry point. File checks alone cannot verify runtime
+  behavior. Keep provider-specific commands and identifiers in the consumer.
