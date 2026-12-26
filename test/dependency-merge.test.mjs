@@ -25,7 +25,8 @@ test('only isolated stable dev dependency upgrades qualify', () => {
 });
 
 test('foreign, blocked and unverified PRs stay open', () => {
-  for (const overrides of [{ draft: true }, { commits: 2 }, { mergeable_state: 'blocked' },
+  assert.ok(eligible({ ...pr, requested_reviewers: [{ login: 'example' }] }, repo, 'base'));
+  for (const overrides of [{ requested_reviewers: [{login:'other'}] }, { draft: true }, { commits: 2 }, { mergeable_state: 'blocked' },
     { user: { login: 'someone' } }, { requested_teams: [{}] }, { labels: [{name: 'hold'}] },
     { head: { ...pr.head, repo: { full_name: 'fork/tools' } } }])
     assert.equal(eligible({ ...pr, ...overrides }, repo, 'base'), false);
@@ -45,6 +46,7 @@ test('merge once with the verified head, never after a concurrent update', () =>
       if (args[1] === 'checks') return JSON.stringify(checks);
       const path = args[1].slice(('repos/' + repo + '/').length);
       if (path.startsWith('pulls?')) return JSON.stringify([pr]);
+      if (path === 'pulls/42/reviews') return '[]';
       if (path === 'pulls/42') return JSON.stringify(++calls === 2 && changed ?
         { ...pr, head: { ...pr.head, sha: 'moved' } } : pr);
       if (path === 'commits/head') return JSON.stringify({

@@ -59,6 +59,8 @@ test('installer previews without writes, preserves existing settings and is idem
   const installed = join(cwd, '.cstack');
   assert.equal(JSON.parse(readFileSync(join(installed, 'install-manifest.json'))).release, release);
   assert.ok(existsSync(join(installed, 'skills', 'delivery-queue', 'SKILL.md')));
+  assert.ok(existsSync(join(installed, 'skills', 'shared-delivery', 'SKILL.md')));
+  assert.ok(existsSync(join(installed, 'scripts', 'check-coverage.mjs')));
   const actualInstall = spawnSync(process.execPath, [join(installed, 'scripts', 'install.mjs'), cwd], { encoding: 'utf8' });
   passed(actualInstall);
   assert.match(actualInstall.stdout, /already configured/);

@@ -7,7 +7,7 @@ export function eligible(pr, repo, base) {
     !pr.draft && pr.base.ref === 'main' && pr.base.sha === base &&
     pr.head.repo?.full_name === repo && pr.head.ref.startsWith('dependabot/npm_and_yarn/') &&
     pr.mergeable === true && pr.mergeable_state === 'clean' && pr.commits === 1 &&
-    pr.changed_files === 2 && pr.requested_reviewers.length === 0 &&
+    pr.changed_files === 2 && pr.requested_reviewers.every(r => r.login === repo.split('/')[0]) &&
     pr.requested_teams.length === 0 && !pr.labels.some(l => /hold|blocked|do.not.merge/i.test(l.name));
 }
 
@@ -51,6 +51,7 @@ export function runMerge(repo, base, gh) {
     if (!safeBump(manifest(base), manifest(head))) continue;
     const [run] = api('actions/workflows/ci.yml/runs?event=pull_request&head_sha=' + head).workflow_runs;
     if (!run || run.conclusion !== 'success') continue;
+    if (api(path + '/reviews').length) continue;
     const jobs = api('actions/runs/' + run.id + '/jobs').jobs;
     const checks = JSON.parse(gh('pr', 'checks', String(pr.number), '--repo', repo, '--json', 'bucket'));
     if (!ready(run, head, jobs, checks)) continue;

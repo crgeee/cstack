@@ -33,3 +33,39 @@ export, simulator or unit tests. Name the device check still owed.
 Production OTA updates, paid cloud builds and store submissions need the owner's
 approval for that release. Pricing and changes to paid entitlements are
 owner-gated. Keep production verification read-only or dry-run.
+
+## External delivery
+
+A local export passed while a clean remote install rejected the dependency
+graph. Signing was configured separately from upload access. Record a result
+for each relevant stage, including installation, build, upload, processing and
+first use. A successful fallback cannot establish that a provider works.
+
+- Start from a clean checkout or the actual packaged input. Check ignored files,
+  runtime and package manager versions, immutable dependency installation and
+  the intended target. Share toolchain pins between local, CI and remote builds.
+  Prefer maintained ecosystem validators. Test a known bad input as well.
+- Before a metered operation, check allowance, pending duplicates, automatic
+  triggers and retry authority. Verify the destination and credential scope
+  without printing secrets. Distinguish creating an artifact from distributing
+  it. If delivery alone fails, reuse the verified artifact by immutable ID.
+- For a handoff, state prerequisites and working directory. Cover a fresh
+  checkout, authentication on a trusted device, the expected result and where
+  to stop before side effects. Skip setup already confirmed by the operator.
+
+### Check the artifact before a release
+
+A hosted job failed before its setup hook because a required input was missing.
+In another check, changing the selected target left the previous target's
+content in the output. Both passed source-level checks.
+
+- Declare expected files independently of the output. Run
+  `node .cstack/scripts/check-artifact.mjs ROOT EXPECTED.json` on a source
+  directory or an unpacked artifact. The JSON array accepts relative paths
+  for required nonempty files and objects with `path` and `sha256` for exact
+  bytes. Use a trusted lowercase digest of a small target-specific file.
+- Test the check by removing a required file in a disposable copy and swapping
+  the target-specific file. Both must fail. For multiple targets, build A,
+  B, then A again and check each result against its own expectations.
+- Exercise the packaged entry point. File checks alone cannot verify runtime
+  behavior. Keep provider-specific commands and identifiers in the consumer.

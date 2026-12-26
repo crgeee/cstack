@@ -62,6 +62,7 @@ skills path.
 | Check | How to use it |
 | --- | --- |
 | PR queue | `node .cstack/scripts/pr-queue.mjs --max 3` lists blockers and exits 1 above the limit. `--count-only` skips blocker details. `--repo OWNER/REPO` selects another repo. |
+| Shared coverage | [Shared delivery](skills/shared-delivery/SKILL.md) describes the report for `node .cstack/scripts/check-coverage.mjs < report.json`. |
 | Repository growth | `node .cstack/scripts/check-repo-growth.mjs` checks new and changed binary files, plus the tracked checkout size if configured. `.repo-growth.json` controls the base, file and change limits, allowlist and checkout budget. Set `checkoutBudgetBytes` for your repo. `REPO_GROWTH_BASE` overrides the base in CI. |
 | Quiet host | `node .cstack/scripts/wait-quiet.mjs --path .` checks Linux or macOS load, memory and disk. Defaults are one-minute load at most the logical CPU count, 20% available memory and 10 GiB free. Use `--timeout 0` for one sample. Tune with `--max-load`, `--min-memory` and `--min-disk-gib`. |
 | Worktrees | `node .cstack/scripts/worktree.mjs list` lists checkouts. Set `CSTACK_WORKTREE_ROOT` to a directory on the excluded volume before using `new BRANCH` or `remove PATH`. `--base REF` defaults to `origin/main`. The default maximum is four linked worktrees per repo. |
@@ -143,7 +144,9 @@ within its current major version. Only the package manifest and lockfile may
 change. The merge job reads metadata and JSON without running PR code.
 
 The current head must be based directly on main, pass the CI checks job and
-all reported checks, and have no review requests, comments or hold labels.
+all reported checks, and have no reviews, comments or hold labels. A request
+for the repository owner alone is allowed if GitHub reports a clean merge
+state. Requests for other reviewers or teams keep the PR open.
 Protect main with required, up-to-date checks and no bypass for automation.
 The job asks GitHub to squash one matching head per run without admin override.
 Review major versions, workflow changes and pstack instructions manually.
