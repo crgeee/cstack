@@ -5,7 +5,7 @@ import { showError } from './config.mjs';
 
 const expected = [
   'delivery-queue', 'repo-weight', 'worktree-hygiene', 'local-load',
-  'design-approval', 'feature-readiness', 'flake-cause', 'learnings-intake',
+  'design-approval', 'feature-readiness', 'shared-delivery', 'flake-cause', 'learnings-intake',
 ];
 const root = process.argv[2] ?? fileURLToPath(new URL('../skills/', import.meta.url));
 
