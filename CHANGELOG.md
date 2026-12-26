@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add a shared delivery skill and a dependency-free coverage checker for
+  missing consumer results, unsupported claims and explicit exclusions.
+- Extend readiness, design and intake guidance for clean builds, metered
+  operations, interaction tests, handoffs and public contributions.
+
 ## 0.3.0
 
 - Add the Claude Code marketplace, plugin commands and advisory Bash hooks.
