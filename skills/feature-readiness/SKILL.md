@@ -33,3 +33,22 @@ export, simulator or unit tests. Name the device check still owed.
 Production OTA updates, paid cloud builds and store submissions need the owner's
 approval for that release. Pricing and changes to paid entitlements are
 owner-gated. Keep production verification read-only or dry-run.
+
+## External delivery
+
+A local export passed while a clean remote install rejected the dependency
+graph. Signing was configured separately from upload access. Record a result
+for each relevant stage, including installation, build, upload, processing and
+first use. A successful fallback cannot establish that a provider works.
+
+- Start from a clean checkout or the actual packaged input. Check ignored files,
+  runtime and package manager versions, immutable dependency installation and
+  the intended target. Share toolchain pins between local, CI and remote builds.
+  Prefer maintained ecosystem validators. Test a known bad input as well.
+- Before a metered operation, check allowance, pending duplicates, automatic
+  triggers and retry authority. Verify the destination and credential scope
+  without printing secrets. Distinguish creating an artifact from distributing
+  it. If delivery alone fails, reuse the verified artifact by immutable ID.
+- For a handoff, state prerequisites and working directory. Cover a fresh
+  checkout, authentication on a trusted device, the expected result and where
+  to stop before side effects. Skip setup already confirmed by the operator.

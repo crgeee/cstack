@@ -29,3 +29,11 @@ Use pstack's `reflect` to identify durable lessons and `correct` for recurring
 classes with two evidenced occurrences. Prefer a structural or executable check.
 Open a cstack PR with the sanitized incident, rule, check and application.
 Update the changelog and point consuming repos at the released skill.
+
+## Public contributions
+
+Review the entire outgoing commit range, author metadata and proposed public
+text. Recreate failures with synthetic fixtures. Remove source identities,
+paths, internal links, logs and provider details. Never publish a raw transcript
+or assume a private attachment remains private when linked. Keep the upstream
+check portable and the source-specific reproduction in its original repository.
