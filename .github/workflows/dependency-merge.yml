@@ -1,0 +1,34 @@
+name: Merge checked dependency updates
+on:
+  schedule:
+    - cron: '43 5,17 * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: merge-checked-dependencies
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      checks: read
+      contents: write
+      pull-requests: write
+      statuses: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Inspect metadata from the default branch and merge at most one update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node maintenance/merge-dependency.mjs

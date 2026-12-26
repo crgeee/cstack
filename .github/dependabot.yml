@@ -7,7 +7,9 @@ updates:
     cooldown:
       default-days: 7
     versioning-strategy: increase
+    open-pull-requests-limit: 1
   - package-ecosystem: github-actions
+    open-pull-requests-limit: 1
     directory: /
     schedule:
       interval: weekly
