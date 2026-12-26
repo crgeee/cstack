@@ -28,3 +28,15 @@ the verification method.
 Save the approved renderable reference and pass it directly to implementers.
 Exercise normal, empty, loading and error states where applicable. Record the
 cause of each correction and prove the new check catches it.
+
+## Interaction evidence
+
+Static previews missed a transient flash and an overlay obscuring the input
+needed for the next decision. Make the review surface reachable from the
+reviewer's device. Keep a working alternative when a local path is inaccessible.
+
+Test the transition itself, including interruption, rapid repeat input and
+reduced motion. Exercise edge hits, scrolling, cancellation and recovery on
+the relevant input devices. Assert that required controls stay visible and
+usable at constrained sizes and with longer translations. For previews,
+verify cancel restores prior state and confirm persists only the chosen change.

@@ -16,6 +16,8 @@ rules when following pstack's methods.
   budgets and history rewrites.
 - [Worktree hygiene](../skills/worktree-hygiene/SKILL.md) and
   [local load](../skills/local-load/SKILL.md) cover cleanup and host capacity.
+- [Shared delivery](../skills/shared-delivery/SKILL.md) covers consumer discovery,
+  template parity and evidence for shared changes.
 - [Design approval](../skills/design-approval/SKILL.md) and
   [feature readiness](../skills/feature-readiness/SKILL.md) cover product
   evidence, widened inputs and release gates.

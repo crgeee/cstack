@@ -4,6 +4,10 @@
 
 - Add a local artifact check for missing inputs and incorrect target content,
   with failure tests and release guidance.
+- Add a shared delivery skill and a dependency-free coverage checker for
+  missing consumer results, unsupported claims and explicit exclusions.
+- Extend readiness, design and intake guidance for clean builds, metered
+  operations, interaction tests, handoffs and public contributions.
 
 ## 0.3.0
 
