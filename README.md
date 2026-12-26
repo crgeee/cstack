@@ -133,3 +133,18 @@ pstack is distributed under the MIT License. cstack references the published
 skills through the pin.
 
 Report vulnerabilities using the [security policy](SECURITY.md).
+
+## Routine dependency updates
+
+Dependabot can have one regular version proposal open per ecosystem. Security
+updates have their own limits. Twice daily, the default branch checks for a
+single signed Dependabot commit that updates one stable npm development tool
+within its current major version. Only the package manifest and lockfile may
+change. The merge job reads metadata and JSON without running PR code.
+
+The current head must be based directly on main, pass the CI checks job and
+all reported checks, and have no review requests, comments or hold labels.
+Protect main with required, up-to-date checks and no bypass for automation.
+The job asks GitHub to squash one matching head per run without admin override.
+Review major versions, workflow changes and pstack instructions manually.
+The weekly pstack comparison and checksum verification remain independent.

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Limit version PRs per ecosystem and check eligible development dependency
+  updates against CI before merging one at a time.
+
 ## 0.3.0
 
 - Add the Claude Code marketplace, plugin commands and advisory Bash hooks.
