@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.5.0
+
 - **Changes the PR limit.** Only PRs ready for review count toward
   `maxOpenPRs`. Drafts are listed but hold no place in the queue.
 - Say when the growth check is ignoring uncommitted changes.
