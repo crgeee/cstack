@@ -10,14 +10,16 @@ description: "Use when changing shared behavior, templates, integrations or defa
 Discover consumers independently of the feature registry. Define the behavior
 once and let each consumer supply its identity, policy and provider settings.
 Follow the path from the shared implementation to each actual entry point.
-Treat new scaffolds as consumers too.
+Treat new scaffolds as consumers too. Apply an owner's request about shared
+behavior to every consumer unless they name one.
 
 ## Incident
 
 A feature existed in a common library but several consumers never invoked it.
 Tests used the same hand-maintained list as the implementation, so omissions
 passed. New consumers copied the gaps. A separate provider also appeared ready
-because a local fallback succeeded.
+because a local fallback succeeded. An owner also had to repeat a correction
+because it was applied only to the consumer under discussion.
 
 ## Check
 

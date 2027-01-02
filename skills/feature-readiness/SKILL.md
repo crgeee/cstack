@@ -34,6 +34,25 @@ Production OTA updates, paid cloud builds and store submissions need the owner's
 approval for that release. Pricing and changes to paid entitlements are
 owner-gated. Keep production verification read-only or dry-run.
 
+Close every known gap, or name its blocker and what clears it. An owner had to
+correct a release plan that listed gaps as fine to leave out.
+
+## Failure after release
+
+A review before a first store release found that the app could not report a
+crash, and had no way out if saved state crashed it at every launch.
+
+- Build each crash or analytics event from a list of allowed fields. Removing
+  known private fields lets new ones through. Plant a name and typed text in a
+  test event and assert that neither leaves the device.
+- Count launches that never finish. After repeated failures, offer a fresh
+  start that keeps the user's records and settings, and test it with state
+  that crashes.
+- Stop a production build when a paid feature or service it ships is not
+  configured. Allow one named, reviewable opt-out.
+- Keep one command for the full release check. Report a check that could not
+  run as not passed, and list what still needs a person or a device.
+
 ## External delivery
 
 A local export passed while a clean remote install rejected the dependency

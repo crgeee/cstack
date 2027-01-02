@@ -21,6 +21,8 @@ rules when following pstack's methods.
 - [Design approval](../skills/design-approval/SKILL.md) and
   [feature readiness](../skills/feature-readiness/SKILL.md) cover product
   evidence, widened inputs and release gates.
+- [Test strength](../skills/test-strength/SKILL.md) covers proving that tests
+  and lint rules catch real faults.
 - [Flake cause](../skills/flake-cause/SKILL.md) and
   [learnings intake](../skills/learnings-intake/SKILL.md) cover fixing
   repeated failures and promoting shared rules.

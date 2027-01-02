@@ -104,14 +104,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         console.log(`#${number}\t${status}\t${title.replace(/[\r\n\t]/g, ' ')}`);
       }
     }
-    console.log(`${prs.length} open PRs (limit ${max})`);
+    // Drafts start no checks and cannot merge, so they hold no place in the queue.
+    const ready = prs.filter(({ isDraft }) => !isDraft);
+    console.log(`${ready.length} PRs ready for review (limit ${max}), ${prs.length - ready.length} drafts`);
     if (values.pr === undefined) {
-      if (prs.length > max) process.exitCode = 1;
+      if (ready.length > max) process.exitCode = 1;
     } else {
       // Fail only the PRs over the limit, so the older ones can still merge and drain the queue.
-      const older = prs.filter(({ number }) => number < Number(values.pr)).length;
+      const older = ready.filter(({ number }) => number < Number(values.pr)).length;
       if (older >= max) {
-        console.error(`#${values.pr} is over the limit: ${older} older PRs are open. Rerun after one closes.`);
+        console.error(`#${values.pr} is over the limit: ${older} older PRs are ready for review. Rerun after one closes.`);
         process.exitCode = 1;
       }
     }

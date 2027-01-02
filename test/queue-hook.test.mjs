@@ -10,7 +10,7 @@ if (args.includes('repos/{owner}/{repo}')) {
   console.log('example/fixture');
 } else if (args.includes('repos/example/fixture/pulls?state=open&per_page=100')) {
   const pull = (number, draft = false) => ({ number, title: 'A pull request', draft });
-  console.log(JSON.stringify([[pull(6), pull(5)], [pull(4, true)]]));
+  console.log(JSON.stringify([[pull(7), pull(6), pull(5)], [pull(4, true)]]));
 } else if (args.includes('graphql') && process.env.FIXTURE_NO_GRAPHQL) {
   process.exit(1);
 } else if (args.includes('id=thread-next')) {
@@ -45,7 +45,7 @@ test('queue reports blockers, follows review-thread pages and counts all open PR
   assert.match(result.stdout, /#6\tunresolved threads/);
   const over = run('pr-queue.mjs', ['--repo', 'example/fixture', '--max', '2'], { cwd, env });
   assert.equal(over.status, 1);
-  assert.match(over.stdout, /3 open PRs \(limit 2\)/);
+  assert.match(over.stdout, /3 PRs ready for review \(limit 2\), 1 drafts/);
   const error = run('pr-queue.mjs', ['--repo', 'example/unknown'], { cwd, env });
   assert.equal(error.status, 2);
 });
@@ -67,9 +67,10 @@ test('queue fails only the PRs over the limit when given a PR number', (t) => {
   const check = (pr) => run('pr-queue.mjs', ['--max', '2', '--count-only', '--pr', pr], { cwd, env });
   passed(check('4'));
   passed(check('5'));
-  const over = check('6');
+  passed(check('6'));
+  const over = check('7');
   assert.equal(over.status, 1);
-  assert.match(over.stderr, /#6 is over the limit: 2 older PRs/);
+  assert.match(over.stderr, /#7 is over the limit: 2 older PRs/);
   assert.equal(check('').status, 2);
 });
 
@@ -86,6 +87,7 @@ test('Bash hook warns at the limit with no permission decision', (t) => {
   assert.match(warning.systemMessage, /at its limit \(3\/3\)/);
   assert.equal(warning.hookSpecificOutput.hookEventName, 'PreToolUse');
   assert.equal(warning.hookSpecificOutput.permissionDecision, undefined);
+  assert.equal(hook(cwd, 'gh pr create --draft --repo example/fixture', env), null);
   assert.equal(hook(cwd, 'printf "%s" "gh pr create"', env), null);
 });
 
