@@ -13,7 +13,8 @@ const pr = {
 const pkg = version => ({ devDependencies: { tool: version } });
 const run = { id: 1, head_sha: 'head', event: 'pull_request', conclusion: 'success' };
 const jobs = [{ name: 'checks', conclusion: 'success' }];
-const checks = [{ bucket: 'pass' }];
+const codeql = { name: 'CodeQL', bucket: 'skipping', state: 'NEUTRAL' };
+const checks = [{ name: 'checks', bucket: 'pass', state: 'SUCCESS' }, codeql];
 
 test('only isolated stable dev dependency upgrades qualify', () => {
   assert.ok(safeBump(pkg('1.2.3'), pkg('1.3.0')));
@@ -34,7 +35,10 @@ test('foreign, blocked and unverified PRs stay open', () => {
   assert.equal(ready(run, 'stale', jobs, checks), false);
   assert.equal(ready(run, 'head', [], checks), false);
   for (const bucket of ['cancel', 'pending', 'fail', 'skipping'])
-    assert.equal(ready(run, 'head', jobs, [{bucket}]), false);
+    assert.equal(ready(run, 'head', jobs, [checks[0], {bucket}]), false);
+  assert.equal(ready(run, 'head', jobs, [codeql]), false);
+  for (const other of [{ state: 'SKIPPED' }, { name: 'Other' }, { bucket: 'fail', state: 'FAILURE' }])
+    assert.equal(ready(run, 'head', jobs, [checks[0], { ...codeql, ...other }]), false);
 });
 
 test('merge once with the verified head, never after a concurrent update', () => {

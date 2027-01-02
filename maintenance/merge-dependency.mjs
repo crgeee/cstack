@@ -27,10 +27,14 @@ export function safeBump(before, after) {
     JSON.stringify(expected) === JSON.stringify(after);
 }
 
+// CodeQL default setup does not scan Dependabot PRs, so it reports neutral on every one.
+const unscanned = c => c.name === 'CodeQL' && c.state === 'NEUTRAL';
+
 export function ready(run, head, jobs, checks) {
   return run?.head_sha === head && run.event === 'pull_request' && run.conclusion === 'success' &&
     jobs.some(j => j.name === 'checks' && j.conclusion === 'success') &&
-    checks.length > 0 && checks.every(c => c.bucket === 'pass');
+    checks.some(c => c.bucket === 'pass') &&
+    checks.every(c => c.bucket === 'pass' || unscanned(c));
 }
 
 // Only trusted default-branch code runs in this job. Treat PR contents as data.
@@ -53,7 +57,7 @@ export function runMerge(repo, base, gh) {
     if (!run || run.conclusion !== 'success') continue;
     if (api(path + '/reviews').length) continue;
     const jobs = api('actions/runs/' + run.id + '/jobs').jobs;
-    const checks = JSON.parse(gh('pr', 'checks', String(pr.number), '--repo', repo, '--json', 'bucket'));
+    const checks = JSON.parse(gh('pr', 'checks', String(pr.number), '--repo', repo, '--json', 'bucket,name,state'));
     if (!ready(run, head, jobs, checks)) continue;
     const live = api(path);
     if (!eligible(live, repo, base) || live.head.sha !== head || live.review_comments || live.comments) continue;
