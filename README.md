@@ -35,14 +35,14 @@ project work.
 ### Codex and Cursor
 
 Clone cstack with an account that can read this repository. Check out a released
-tag, then run the installer against the target repository. Use `v0.3.0` once it
+tag, then run the installer against the target repository. Use `v0.4.0` once it
 has been published.
 
 ```sh
 gh repo clone crgeee/cstack /path/to/cstack
-git -C /path/to/cstack checkout --detach v0.3.0
-node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.3.0 --dry-run
-node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.3.0
+git -C /path/to/cstack checkout --detach v0.4.0
+node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.4.0 --dry-run
+node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.4.0
 ```
 
 Review and commit the pinned files under `.cstack/`, the marked `AGENTS.md`
@@ -61,16 +61,18 @@ skills path.
 
 | Check | How to use it |
 | --- | --- |
-| PR queue | `node .cstack/scripts/pr-queue.mjs --max 3` lists blockers and exits 1 above the limit. `--count-only` skips blocker details. `--repo OWNER/REPO` selects another repo. |
+| PR queue | `node .cstack/scripts/pr-queue.mjs --max 3` lists blockers and exits 1 above the limit. `--count-only` skips blocker details. `--pr NUMBER` exits 1 only if that PR is over the limit, counting older open PRs. Without GitHub GraphQL access, it still checks the limit and marks blockers as not verified. `--repo OWNER/REPO` selects another repo. |
 | Shared coverage | [Shared delivery](skills/shared-delivery/SKILL.md) describes the report for `node .cstack/scripts/check-coverage.mjs < report.json`. |
-| Repository growth | `node .cstack/scripts/check-repo-growth.mjs` checks new and changed binary files, plus the tracked checkout size if configured. `.repo-growth.json` controls the base, file and change limits, allowlist and checkout budget. Set `checkoutBudgetBytes` for your repo. `REPO_GROWTH_BASE` overrides the base in CI. |
+| Repository growth | `node .cstack/scripts/check-repo-growth.mjs` checks new and changed binary files, plus the tracked checkout size if configured, with a warning from 90% of the budget. `.repo-growth.json` controls the base, file and change limits, allowlist and checkout budget. Set `checkoutBudgetBytes` for your repo. `REPO_GROWTH_BASE` overrides the base in CI. |
 | Quiet host | `node .cstack/scripts/wait-quiet.mjs --path .` checks Linux or macOS load, memory and disk. Defaults are one-minute load at most the logical CPU count, 20% available memory and 10 GiB free. Use `--timeout 0` for one sample. Tune with `--max-load`, `--min-memory` and `--min-disk-gib`. |
 | Worktrees | `node .cstack/scripts/worktree.mjs list` lists checkouts. Set `CSTACK_WORKTREE_ROOT` to a directory on the excluded volume before using `new BRANCH` or `remove PATH`. `--base REF` defaults to `origin/main`. The default maximum is four linked worktrees per repo. |
 | Available releases | `node .cstack/scripts/release.mjs` warns if a newer stable tag exists. Run it locally with `gh` authenticated to cstack. |
 
 Set `maxOpenPRs` and `maxWorktrees` in `.cstack.json` to tighten the local
 limits. The generated workflow checks the snapshot version and runs the growth and queue
-checks against pull requests.
+checks against pull requests once they are ready for review. A PR fails the
+queue check only if the limit is already filled by older ones, so those can
+still merge.
 
 ## Use pstack methods
 
@@ -114,8 +116,11 @@ update PR, verify the download against that checksum with a fresh cache.
 CSTACK_CACHE="$(mktemp -d)" CSTACK_NO_GIT_FALLBACK=1 node scripts/setup-pstack.mjs
 ```
 
-Release from a clean, up-to-date `main` after `npm test` passes. Publish the
-release commit and its tag together with `git push --atomic origin main v0.x.y`.
+`main` accepts changes only through pull requests. Run the release command on a
+clean branch after `npm test` passes, delete the local tag it creates with
+`git tag -d v0.x.y`, and merge the release commit in a PR. Then run the same
+command on the updated `main` to tag the merged commit, and publish it with
+`git push origin v0.x.y`.
 Consumers rerun the installer from the published tag.
 
 Open **Run all repository checks** in the CI log to see which check failed.

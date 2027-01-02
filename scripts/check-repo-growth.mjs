@@ -35,17 +35,25 @@ try {
     .map(({ path, bytes }) => `${path}: ${bytes} bytes, limit ${config.maxFileBytes} per file`);
   if (total > config.maxAddedBytes)
     failures.push(`added or binary file bytes ${total}, limit ${config.maxAddedBytes} per change`);
-  if (config.checkoutBudgetBytes > 0) {
-    const size = checkoutBytes();
+  const size = config.checkoutBudgetBytes > 0 ? checkoutBytes() : 0;
+  if (size > 0) {
     if (size > config.checkoutBudgetBytes)
       failures.push(`checkout ${size} bytes, budget ${config.checkoutBudgetBytes}`);
   }
   if (failures.length > 0) {
     console.error(`Repository growth check failed:\n  ${failures.join('\n  ')}`);
     console.error('Keep screenshots and generated files out of Git. Attach them to the pull request.');
+    if (size > config.checkoutBudgetBytes)
+      console.error('Remove files nobody uses, or ask the owner to change checkoutBudgetBytes in its own commit.');
     process.exitCode = 1;
   } else {
     console.log(`Repository growth check passed: ${total} added or binary bytes outside allowed paths.`);
+    if (size > 0) {
+      const usage = `Tracked files use ${size} of ${config.checkoutBudgetBytes} bytes.`;
+      if (size < config.checkoutBudgetBytes * 0.9) console.log(usage);
+      else console.log(`${process.env.GITHUB_ACTIONS === 'true' ? '::warning::' : 'Warning: '}${usage} ` +
+        'Settle the budget with the owner before it blocks unrelated work.');
+    }
   }
 } catch (error) {
   showError(error);

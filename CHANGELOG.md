@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.4.0
+
+- **Changes the consumer workflow.** Draft PRs start no runner, a new push
+  cancels the older run, and the queue check fails only PRs over the limit.
+  Older PRs can merge while the queue is full.
+- Count the PR queue over REST so it works where GraphQL is blocked. Mark
+  blockers as not verified when their details are unavailable.
+- Report checkout budget use and warn from 90%.
+- Add hosted CI cost guidance to the delivery queue skill.
 - Limit version PRs per ecosystem and check eligible development dependency
   updates against CI before merging one at a time.
 - Add a local artifact check for missing inputs and incorrect target content,

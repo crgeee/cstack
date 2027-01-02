@@ -6,8 +6,13 @@ import { git, passed, repo, run, stub } from '../test-support/helpers.mjs';
 
 const fixture = (t) => stub(t, 'gh', `
 const args = process.argv.slice(2);
-if (args[0] === 'repo') {
+if (args.includes('repos/{owner}/{repo}')) {
   console.log('example/fixture');
+} else if (args.includes('repos/example/fixture/pulls?state=open&per_page=100')) {
+  const pull = (number, draft = false) => ({ number, title: 'A pull request', draft });
+  console.log(JSON.stringify([[pull(6), pull(5)], [pull(4, true)]]));
+} else if (args.includes('graphql') && process.env.FIXTURE_NO_GRAPHQL) {
+  process.exit(1);
 } else if (args.includes('id=thread-next')) {
   console.log(JSON.stringify({data:{node:{reviewThreads:{nodes:[{isResolved:false}],pageInfo:{hasNextPage:false}}}}}));
 } else if (args.includes('owner=example') && args.includes('name=fixture')) {
@@ -43,6 +48,29 @@ test('queue reports blockers, follows review-thread pages and counts all open PR
   assert.match(over.stdout, /3 open PRs \(limit 2\)/);
   const error = run('pr-queue.mjs', ['--repo', 'example/unknown'], { cwd, env });
   assert.equal(error.status, 2);
+});
+
+test('queue checks the limit without GraphQL and says blockers are not verified', (t) => {
+  const cwd = repo(t);
+  const env = { PATH: fixture(t), FIXTURE_NO_GRAPHQL: '1' };
+  const result = run('pr-queue.mjs', ['--max', '3'], { cwd, env });
+  passed(result);
+  assert.match(result.stderr, /NOT VERIFIED/);
+  assert.match(result.stdout, /#4\tdraft, other blockers not verified/);
+  assert.match(result.stdout, /#6\tnot verified/);
+  assert.equal(run('pr-queue.mjs', ['--max', '2', '--count-only'], { cwd, env }).status, 1);
+});
+
+test('queue fails only the PRs over the limit when given a PR number', (t) => {
+  const cwd = repo(t);
+  const env = { PATH: fixture(t) };
+  const check = (pr) => run('pr-queue.mjs', ['--max', '2', '--count-only', '--pr', pr], { cwd, env });
+  passed(check('4'));
+  passed(check('5'));
+  const over = check('6');
+  assert.equal(over.status, 1);
+  assert.match(over.stderr, /#6 is over the limit: 2 older PRs/);
+  assert.equal(check('').status, 2);
 });
 
 function hook(cwd, command, env) {
