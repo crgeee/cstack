@@ -1,5 +1,31 @@
 # cstack
 
+**TLDR:** cstack is a set of house rules for AI coding agents, plus small
+scripts that check some of those rules automatically. You add it to a
+repository so Claude Code, Codex and Cursor all follow the same rules there.
+
+What you get:
+
+- **Rules for agents to read.** Short guides on things like handling pull
+  requests, fixing flaky tests and cleaning up worktrees. Each one comes from
+  something that actually went wrong.
+- **Checks on pull requests.** A GitHub Actions workflow fails a PR that adds
+  files that are too large, or that goes over the limit on PRs waiting for
+  review (three by default).
+- **Warnings in Claude Code.** The plugin warns before an agent commits a large
+  binary file or opens a PR when the queue is full. It never blocks the command.
+- **Local scripts.** Create and remove worktrees safely, or wait until your
+  machine has room for a heavy job.
+- **A fixed version of pstack.** pstack is a separate collection of agent skills
+  from Cursor's plugins repository. A setup script downloads the version
+  reviewed for cstack and verifies it.
+
+It is Markdown and Node.js scripts, not an app or a library. Agents can still
+ignore a written rule. Only the pull request checks can fail a build, and those
+come from the repository installer, not from the Claude Code plugin alone.
+
+## Background
+
 cstack is a shared engineering harness for Claude Code, Codex and Cursor.
 It records incidents that changed how we work and pairs the resulting rules
 with checks. [pstack](https://github.com/cursor/plugins/tree/main/pstack)
