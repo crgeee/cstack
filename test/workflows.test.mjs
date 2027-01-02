@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { load } from 'js-yaml';
 import { workflowErrors } from '../maintenance/check-workflows.mjs';
 import { commit, git, passed, repo, scratch, stub } from '../test-support/helpers.mjs';
 
@@ -35,6 +36,13 @@ test('workflow lint enforces the security settings for parsed job and step defin
   ]) {
     assert.match(workflowErrors(source.replace(before, after)).join(), message);
   }
+});
+
+test('consumer workflow skips drafts and keeps them out of the ready concurrency group', () => {
+  const workflow = load(readFileSync(new URL('../templates/consumer-ci.yml', import.meta.url), 'utf8'));
+  assert.ok(workflow.on.pull_request.types.includes('ready_for_review'));
+  assert.match(workflow.jobs.cstack.if, /!github\.event\.pull_request\.draft/);
+  assert.match(workflow.concurrency.group, /pull_request\.number.*pull_request\.draft/);
 });
 
 test('pstack bump validates before writing and retries a failed issue without rewriting the branch', (t) => {

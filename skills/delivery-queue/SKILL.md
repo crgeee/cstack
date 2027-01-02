@@ -1,6 +1,6 @@
 ---
 name: delivery-queue
-description: "Use before opening, reviewing, updating or merging pull requests in a shared queue."
+description: "Use before opening, reviewing, updating or merging pull requests in a shared queue, or when changing when and how hosted CI runs."
 ---
 
 # Delivery queue
@@ -28,3 +28,24 @@ runs and resolved conversations.
 At the limit, resolve a blocker in the existing queue before opening a PR.
 Run the fast deterministic checks before pushing. Address each finding with a
 fix or evidence, then resolve the thread. Confirm the actual merge or closure.
+
+## Hosted CI cost
+
+Each push to a draft ran the full suite, and merging ran it again. Exporting
+two targets at once was faster on a workstation but took a hosted run from 31
+to 37 minutes, because one export already used both cores. Exporting only
+enough targets to cover the shared code took 25 minutes.
+
+- Work in a draft and mark it ready once. Skip jobs while `draft` is true and
+  include `ready_for_review` in the workflow's `pull_request` types.
+- Cancel superseded runs. Put the draft state in the concurrency group. In a
+  shared group, a skipped draft run cancelled the full run queued before it.
+- Repeat checks after merging only if they cover something the PR run did not,
+  such as direct pushes or a base that moved.
+- Run static checks alone for documentation changes. For shared code, choose
+  targets from the actual imports and keep a manual run that covers them all.
+  Name what the sample can miss and which later gate catches it.
+- Time a complete hosted run before and after a speed change. Keep the change
+  only if the hosted time falls.
+- If every job fails within seconds and has no steps, read the run annotations
+  before debugging. An exhausted Actions budget looks like a red check.

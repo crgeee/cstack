@@ -26,6 +26,16 @@ test('growth enforces per-file, total and checkout budgets with literal paths', 
   assert.match(denied.stderr, /checkout \d+ bytes, budget 40/);
   configure({ maxFileBytes: 20, maxAddedBytes: 35 });
   passed(run('check-repo-growth.mjs', [], { cwd }));
+  const used = git(cwd, 'ls-tree', '-r', '-l', 'HEAD').split('\n')
+    .reduce((sum, line) => sum + Number(line.split('\t')[0].split(/\s+/)[3]), 0);
+  const usage = (checkoutBudgetBytes) => {
+    configure({ maxFileBytes: 20, maxAddedBytes: 35, checkoutBudgetBytes });
+    const result = run('check-repo-growth.mjs', [], { cwd, env: { GITHUB_ACTIONS: '' } });
+    passed(result);
+    return result.stdout;
+  };
+  assert.match(usage(used), /Warning: Tracked files use/);
+  assert.match(usage(used * 2), /^Tracked files use/m);
   git(cwd, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   writeFileSync(join(cwd, 'draft.bin'), Buffer.alloc(21, 1).fill(0, 0, 1));
   commit(cwd, 'Change binary');
