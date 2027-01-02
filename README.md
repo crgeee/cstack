@@ -196,7 +196,9 @@ Dependabot can have one regular version proposal open per ecosystem. Security
 updates have their own limits. Twice daily, the default branch checks for a
 single signed Dependabot commit that updates one stable npm development tool
 within its current major version. Only the package manifest and lockfile may
-change. The merge job reads metadata and JSON without running PR code.
+change. This includes 0.x tools. It also accepts a lockfile-only update that
+moves packages already in the lockfile to newer npm releases within their
+current major versions. The merge job reads metadata and JSON without running PR code.
 
 The current head must be based directly on main, pass the CI checks job and
 all reported checks, and have no reviews, comments or hold labels. A neutral

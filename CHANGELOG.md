@@ -6,6 +6,11 @@
   newer release exists. Rerun the installer once to get it, and allow GitHub
   Actions to create pull requests in the repository settings.
 - Keep action pins in consumer workflows that are newer than the template's.
+- Pin current checkout and setup-node releases in the consumer workflow, and
+  have Dependabot update them with this repository's own workflows.
+- **Widens routine Dependabot merges.** Also accept 0.x development tools and
+  lockfile-only updates of packages already in the lockfile.
+- Move the `glob` override to a release without GHSA-w4g8-mp59-hhc3.
 - Tag and publish a GitHub release when a new version reaches `main` and passes
   CI. The release command no longer creates a tag.
 
