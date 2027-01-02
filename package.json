@@ -24,7 +24,7 @@
   },
   "overrides": {
     "linkinator": {
-      "glob": "15.0.5"
+      "glob": "15.0.14"
     },
     "micromark-extension-math": {
       "katex": "0.18.2"
