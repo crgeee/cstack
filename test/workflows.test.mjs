@@ -119,3 +119,9 @@ test('pstack bump validates before writing and retries a failed issue without re
   assert.ok(body.includes('https://github.com/example/repo/compare/main...' + branch + '?expand=1'));
   assert.match(body, /## Review checklist/);
 });
+
+test('consumer workflow pins the same action releases as this repository', () => {
+  const pins = (path) => [...readFileSync(new URL('../' + path, import.meta.url), 'utf8').matchAll(/uses: (\S+)/g)]
+    .map(([, ref]) => ref).sort();
+  assert.deepEqual(pins('templates/consumer-ci.yml'), pins('.github/workflows/ci.yml'));
+});

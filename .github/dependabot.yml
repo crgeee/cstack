@@ -10,7 +10,12 @@ updates:
     open-pull-requests-limit: 1
   - package-ecosystem: github-actions
     open-pull-requests-limit: 1
-    directory: /
+    # Update this repo's workflows and the consumer template in one PR.
+    directories: [/, /templates]
+    groups:
+      actions:
+        patterns: ['*']
+        group-by: dependency-name
     schedule:
       interval: weekly
     cooldown:

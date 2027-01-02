@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Pin current checkout and setup-node releases in the consumer workflow, and
+  have Dependabot update them with this repository's own workflows.
+- **Widens routine Dependabot merges.** Also accept 0.x development tools and
+  lockfile-only updates of packages already in the lockfile.
+- Move the `glob` override to a release without GHSA-w4g8-mp59-hhc3.
+
 ## 0.5.0
 
 - **Changes the PR limit.** Only PRs ready for review count toward
