@@ -149,7 +149,8 @@ within its current major version. Only the package manifest and lockfile may
 change. The merge job reads metadata and JSON without running PR code.
 
 The current head must be based directly on main, pass the CI checks job and
-all reported checks, and have no reviews, comments or hold labels. A request
+all reported checks, and have no reviews, comments or hold labels. A neutral
+CodeQL result is accepted, because default setup does not scan Dependabot PRs. A request
 for the repository owner alone is allowed if GitHub reports a clean merge
 state. Requests for other reviewers or teams keep the PR open.
 Protect main with required, up-to-date checks and no bypass for automation.

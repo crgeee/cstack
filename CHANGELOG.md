@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Let routine Dependabot updates merge when CodeQL reports neutral, which it
+  does on every Dependabot PR.
+
 ## 0.4.0
 
 - **Changes the consumer workflow.** Draft PRs start no runner, a new push
