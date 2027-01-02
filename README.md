@@ -116,8 +116,11 @@ update PR, verify the download against that checksum with a fresh cache.
 CSTACK_CACHE="$(mktemp -d)" CSTACK_NO_GIT_FALLBACK=1 node scripts/setup-pstack.mjs
 ```
 
-Release from a clean, up-to-date `main` after `npm test` passes. Publish the
-release commit and its tag together with `git push --atomic origin main v0.x.y`.
+`main` accepts changes only through pull requests. Run the release command on a
+clean branch after `npm test` passes, delete the local tag it creates with
+`git tag -d v0.x.y`, and merge the release commit in a PR. Then run the same
+command on the updated `main` to tag the merged commit, and publish it with
+`git push origin v0.x.y`.
 Consumers rerun the installer from the published tag.
 
 Open **Run all repository checks** in the CI log to see which check failed.

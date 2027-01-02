@@ -31,7 +31,9 @@ The Claude Bash hook flags large binaries before common staging commands.
 Attach full screenshot sets to the review. Meet the byte budgets and document
 any asset allowlist in the consumer repo. When the growth check warns that the
 checkout budget is nearly full, settle it with the owner in a separate change.
-Avoid trimming useful documentation to make room for code. For a history rewrite, get the owner's
-explicit approval and empty the PR queue. Freeze writes, make and verify a full
-backup bundle, rewrite a disposable clone, measure the result, and agree on
-recovery and re-clone steps before updating remote refs.
+Avoid trimming useful documentation to make room for code.
+
+For a history rewrite, get the owner's explicit approval and empty the PR queue.
+Freeze writes, make and verify a full backup bundle, rewrite a disposable clone,
+measure the result, and agree on recovery and re-clone steps before updating
+remote refs.
