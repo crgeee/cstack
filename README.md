@@ -1,5 +1,31 @@
 # cstack
 
+**TLDR:** cstack is a set of house rules for AI coding agents, plus small
+scripts that check some of those rules automatically. You add it to a
+repository so Claude Code, Codex and Cursor all follow the same rules there.
+
+What you get:
+
+- **Rules for agents to read.** Short guides on things like handling pull
+  requests, fixing flaky tests and cleaning up worktrees. Each one comes from
+  something that actually went wrong.
+- **Checks on pull requests.** A GitHub Actions workflow fails a PR that adds
+  files that are too large, or that goes over the limit on PRs waiting for
+  review (three by default).
+- **Warnings in Claude Code.** The plugin warns before an agent commits a large
+  binary file or opens a PR when the queue is full. It never blocks the command.
+- **Local scripts.** Create and remove worktrees safely, or wait until your
+  machine has room for a heavy job.
+- **A fixed version of pstack.** pstack is a separate collection of agent skills
+  from Cursor's plugins repository. A setup script downloads the version
+  reviewed for cstack and verifies it.
+
+It is Markdown and Node.js scripts, not an app or a library. Agents can still
+ignore a written rule. Only the pull request checks can fail a build, and those
+come from the repository installer, not from the Claude Code plugin alone.
+
+## Background
+
 cstack is a shared engineering harness for Claude Code, Codex and Cursor.
 It records incidents that changed how we work and pairs the resulting rules
 with checks. [pstack](https://github.com/cursor/plugins/tree/main/pstack)
@@ -34,9 +60,8 @@ project work.
 
 ### Codex and Cursor
 
-Clone cstack with an account that can read this repository. Check out a released
-tag, then run the installer against the target repository. Use `v0.5.0` once it
-has been published.
+Clone cstack and check out a released tag, then run the installer against the
+target repository. The current release is `v0.5.0`.
 
 ```sh
 gh repo clone crgeee/cstack /path/to/cstack
@@ -106,7 +131,7 @@ Tool versions are listed in `package.json` and locked in `package-lock.json`.
 | Add a learning. Use the [learnings intake skill](skills/learnings-intake/SKILL.md). Record the incident and check in the source repo first, then add the reusable rule, incident and check to the relevant cstack skill. | `npm test` | When an incident changes how we work |
 | Review a pstack update issue. Follow its compare link to open the PR, then review the changed instructions against the [house rules](overlay/house-rules.md). Merge when CI passes, the archive verifies and the instructions fit the rules. Close the issue after merging or declining the update. | `node scripts/pstack-diff.mjs OLD NEW` using the revisions from the issue | When the weekly workflow opens a review issue |
 | Update tools. Review the Dependabot PR and merge it when CI is green. | `npm ci` and `npm test` to check locally | Weekly PRs, after a 7-day wait for new versions |
-| Cut a release. Commit the notes under `Unreleased` in the [changelog](CHANGELOG.md). The release script moves them under the new version, updates the package and plugin versions, commits the changes and creates the matching `v` tag. | `npm run release -- 0.x.y` with the chosen version | When reviewed changes are ready to ship |
+| Cut a release. Commit the notes under `Unreleased` in the [changelog](CHANGELOG.md). The release script moves them under the new version, updates the package, plugin and README versions and commits the changes. Merging that commit publishes it. | `npm run release -- 0.x.y` with the chosen version | When reviewed changes are ready to ship |
 
 The [weekly workflow](.github/workflows/pstack-bump.yml) checks that two downloads
 of the same upstream revision match before proposing a checksum. On the pstack
@@ -117,10 +142,12 @@ CSTACK_CACHE="$(mktemp -d)" CSTACK_NO_GIT_FALLBACK=1 node scripts/setup-pstack.m
 ```
 
 `main` accepts changes only through pull requests. Run the release command on a
-clean branch after `npm test` passes, delete the local tag it creates with
-`git tag -d v0.x.y`, and merge the release commit in a PR. Then run the same
-command on the updated `main` to tag the merged commit, and publish it with
-`git push origin v0.x.y`.
+clean branch after `npm test` passes and merge the release commit in a PR, alone
+or with the changes it ships. When CI passes on `main`, the
+[release workflow](.github/workflows/release.yml) tags that commit and publishes
+a GitHub release with its changelog notes. It does nothing if the version is
+already published. If a run fails, fix the cause and rerun it. The next push to
+`main` that passes CI also retries.
 Consumers rerun the installer from the published tag.
 
 Open **Run all repository checks** in the CI log to see which check failed.
@@ -146,7 +173,9 @@ Dependabot can have one regular version proposal open per ecosystem. Security
 updates have their own limits. Twice daily, the default branch checks for a
 single signed Dependabot commit that updates one stable npm development tool
 within its current major version. Only the package manifest and lockfile may
-change. The merge job reads metadata and JSON without running PR code.
+change. This includes 0.x tools. It also accepts a lockfile-only update that
+moves packages already in the lockfile to newer npm releases within their
+current major versions. The merge job reads metadata and JSON without running PR code.
 
 The current head must be based directly on main, pass the CI checks job and
 all reported checks, and have no reviews, comments or hold labels. A neutral
