@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Adds a consumer workflow.** `cstack-upgrade` opens a pull request when a
+  newer release exists. Rerun the installer once to get it, and allow GitHub
+  Actions to create pull requests in the repository settings.
+- Keep action pins in consumer workflows that are newer than the template's.
 - Tag and publish a GitHub release when a new version reaches `main` and passes
   CI. The release command no longer creates a tag.
 

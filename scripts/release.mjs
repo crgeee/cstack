@@ -17,14 +17,19 @@ export function newer(candidate, installed) {
   return difference !== -1 && left[difference] > right[difference];
 }
 
+// The newest stable tag, or the given one when nothing newer exists.
+export function latestRelease(tag) {
+  const pages = execFileSync('gh', ['api', '--paginate', '--slurp', 'repos/crgeee/cstack/tags?per_page=100'],
+    { encoding: 'utf8', timeout: 20_000 });
+  const tags = JSON.parse(pages).flat().map(({ name }) => name).filter((name) => releasePattern.test(name));
+  return tags.reduce((max, candidate) => newer(candidate, max) ? candidate : max, tag);
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const { values } = parseArgs({ options: { tag: { type: 'string' } } });
     const tag = assertRelease(values.tag ?? consumerConfig(process.cwd()).release);
-    const pages = execFileSync('gh', ['api', '--paginate', '--slurp', 'repos/crgeee/cstack/tags?per_page=100'],
-      { encoding: 'utf8', timeout: 20_000 });
-    const tags = JSON.parse(pages).flat().map(({ name }) => name).filter((name) => releasePattern.test(name));
-    const latest = tags.reduce((max, candidate) => newer(candidate, max) ? candidate : max, tag);
+    const latest = latestRelease(tag);
     if (latest !== tag) console.warn(`cstack ${latest} is available. This repository pins ${tag}.`);
     else console.log(`No stable cstack tag newer than ${tag}.`);
   } catch (error) {

@@ -25,6 +25,9 @@ process is affected, include that in a private report here.
 - Hooks and `scripts/install.mjs` execute no content fetched from the network.
   The Bash hook treats prospective commands and PR data as input. The installer
   copies files from the local checkout.
+- In consumer repositories, `scripts/upgrade.mjs` clones the newest cstack tag
+  from GitHub and runs its installer without passing it the GitHub token. It
+  proposes the result in a pull request and never merges it.
 - `scripts/setup-pstack.mjs` checks the downloaded archive against the pinned
   SHA-256 before extracting it. A mismatch stops setup. If downloading fails,
   the Git fallback fetches the exact pinned commit with Git object verification.

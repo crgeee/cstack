@@ -47,7 +47,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const workflows = new URL('../.github/workflows/', import.meta.url);
   const paths = readdirSync(workflows).filter((file) => /\.ya?ml$/.test(file))
     .map((file) => '.github/workflows/' + file);
-  for (const path of [...paths, 'templates/consumer-ci.yml']) {
+  for (const path of [...paths, 'templates/consumer-ci.yml', 'templates/consumer-upgrade.yml']) {
     try {
       const source = readFileSync(new URL('../' + path, import.meta.url), 'utf8');
       const errors = workflowErrors(source);
