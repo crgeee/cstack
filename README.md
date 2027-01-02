@@ -35,14 +35,14 @@ project work.
 ### Codex and Cursor
 
 Clone cstack with an account that can read this repository. Check out a released
-tag, then run the installer against the target repository. Use `v0.3.0` once it
+tag, then run the installer against the target repository. Use `v0.4.0` once it
 has been published.
 
 ```sh
 gh repo clone crgeee/cstack /path/to/cstack
-git -C /path/to/cstack checkout --detach v0.3.0
-node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.3.0 --dry-run
-node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.3.0
+git -C /path/to/cstack checkout --detach v0.4.0
+node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.4.0 --dry-run
+node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.4.0
 ```
 
 Review and commit the pinned files under `.cstack/`, the marked `AGENTS.md`
