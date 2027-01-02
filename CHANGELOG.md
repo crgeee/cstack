@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0
+
 - **Changes the consumer workflow.** Draft PRs start no runner, a new push
   cancels the older run, and the queue check fails only PRs over the limit.
   Older PRs can merge while the queue is full.
