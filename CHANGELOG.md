@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.6.0
+
 - **Adds a consumer workflow.** `cstack-upgrade` opens a pull request when a
   newer release exists. Rerun the installer once to get it, and allow GitHub
   Actions to create pull requests in the repository settings.

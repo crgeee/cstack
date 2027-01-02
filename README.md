@@ -61,13 +61,13 @@ project work.
 ### Codex and Cursor
 
 Clone cstack and check out a released tag, then run the installer against the
-target repository. The current release is `v0.5.0`.
+target repository. The current release is `v0.6.0`.
 
 ```sh
 gh repo clone crgeee/cstack /path/to/cstack
-git -C /path/to/cstack checkout --detach v0.5.0
-node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.5.0 --dry-run
-node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.5.0
+git -C /path/to/cstack checkout --detach v0.6.0
+node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.6.0 --dry-run
+node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.6.0
 ```
 
 Review and commit the pinned files under `.cstack/`, the marked `AGENTS.md`
