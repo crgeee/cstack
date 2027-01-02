@@ -34,6 +34,7 @@ function fixture(t, editRelease = () => {}) {
   git(cwd, 'remote', 'add', 'origin', remote);
 
   const log = join(scratch(t), 'calls.jsonl');
+  const trace = join(scratch(t), 'trace');
   const PATH = stub(t, 'gh', `
 const fs = require('node:fs');
 const args = process.argv.slice(2);
@@ -50,19 +51,19 @@ else {
   const upgrade = (state = {}) => {
     rmSync(log, { force: true });
     const result = run('upgrade.mjs', [], { cwd, env: { PATH, GH_TOKEN: 'dummy', GITHUB_REPOSITORY: 'example/repo',
-      CSTACK_DEFAULT_BRANCH: 'main', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${upstream}.insteadOf`,
+      CSTACK_DEFAULT_BRANCH: 'main', GIT_TRACE2: trace, GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: `url.${upstream}.insteadOf`,
       GIT_CONFIG_VALUE_0: 'https://github.com/crgeee/cstack',
       FIXTURE: JSON.stringify({ tags: [current, next], proposed: [], open: [], ...state }) } });
     const calls = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').map((line) => JSON.parse(line)) : [];
     return { ...result, calls };
   };
-  return { cwd, upgrade, pushed: () => git(cwd, 'ls-remote', 'origin', `refs/heads/${branch}`) };
+  return { cwd, upgrade, trace, pushed: () => git(cwd, 'ls-remote', 'origin', `refs/heads/${branch}`) };
 }
 
 const body = ({ calls }) => calls[0].find((arg) => arg.startsWith('body='));
 
 test('upgrade proposes the next release once and retries a PR that could not be opened', (t) => {
-  const { cwd, upgrade, pushed } = fixture(t);
+  const { cwd, upgrade, trace, pushed } = fixture(t);
   const before = git(cwd, 'rev-parse', 'HEAD');
   assert.match(upgrade({ tags: [current] }).stdout, /is current/);
   assert.match(upgrade({ proposed: [{ html_url: 'https://example.invalid/pull/1' }] }).stdout, /already proposed/);
@@ -71,6 +72,10 @@ test('upgrade proposes the next release once and retries a PR that could not be 
   const denied = upgrade({ denied: true });
   assert.equal(denied.status, 2);
   assert.match(denied.stderr, /Allow GitHub Actions to create and approve pull requests/);
+  // A private repository refuses both commands without credentials.
+  const contacts = readFileSync(trace, 'utf8').split('\n').filter((line) => /start \S*git .*(ls-remote|push) .*origin/.test(line));
+  assert.equal(contacts.length, 2);
+  for (const line of contacts) assert.match(line, /gh auth git-credential/);
   const first = pushed();
   assert.notEqual(first, '');
 

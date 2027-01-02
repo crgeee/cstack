@@ -12,6 +12,8 @@ const workflows = '.github/workflows';
 const bot = 'github-actions[bot]';
 const run = (command, args, options) => execFileSync(command, args, { encoding: 'utf8', timeout: 120_000, ...options }).trim();
 const git = (...args) => run('git', args);
+// The workflow keeps no credentials in the checkout, and a private repository needs them even to list branches.
+const remote = (...args) => git('-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', ...args);
 const api = (...args) => JSON.parse(run('gh', ['api', ...args]));
 
 // GitHub never lets the automatic token push workflow files, so a person has to add those.
@@ -68,12 +70,11 @@ try {
     }
 
     // A branch without a PR means an earlier run could not open one. Reuse it.
-    if (!git('ls-remote', 'origin', `refs/heads/${branch}`)) {
+    if (!remote('ls-remote', 'origin', `refs/heads/${branch}`)) {
       git('add', '--all');
       git('-c', `user.name=${bot}`, '-c', `user.email=41898282+${bot}@users.noreply.github.com`,
         'commit', '--quiet', '-m', `chore: upgrade cstack to ${tag}`);
-      git('-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential',
-        'push', '--quiet', 'origin', `HEAD:refs/heads/${branch}`);
+      remote('push', '--quiet', 'origin', `HEAD:refs/heads/${branch}`);
     }
 
     const superseded = pulls('state=open').filter(({ user, head }) =>
