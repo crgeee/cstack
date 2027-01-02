@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.6.0
+
+- **Adds a consumer workflow.** `cstack-upgrade` opens a pull request when a
+  newer release exists. Rerun the installer once to get it, and allow GitHub
+  Actions to create pull requests in the repository settings.
+- Keep action pins in consumer workflows that are newer than the template's.
 - Pin current checkout and setup-node releases in the consumer workflow, and
   have Dependabot update them with this repository's own workflows.
 - **Widens routine Dependabot merges.** Also accept 0.x development tools and

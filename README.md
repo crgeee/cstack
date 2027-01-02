@@ -61,13 +61,13 @@ project work.
 ### Codex and Cursor
 
 Clone cstack and check out a released tag, then run the installer against the
-target repository. The current release is `v0.5.0`.
+target repository. The current release is `v0.6.0`.
 
 ```sh
 gh repo clone crgeee/cstack /path/to/cstack
-git -C /path/to/cstack checkout --detach v0.5.0
-node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.5.0 --dry-run
-node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.5.0
+git -C /path/to/cstack checkout --detach v0.6.0
+node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.6.0 --dry-run
+node /path/to/cstack/scripts/install.mjs /path/to/project --tag v0.6.0
 ```
 
 Review and commit the pinned files under `.cstack/`, the marked `AGENTS.md`
@@ -75,6 +75,29 @@ block, `.cstack.json`, `.repo-growth.json` and the generated GitHub Actions
 workflow. The installer preserves existing agent instructions and growth
 settings. The checked-in snapshot lets consumer CI run without credentials
 for the cstack repository.
+
+### Upgrades
+
+The installer also adds a `cstack-upgrade` workflow. Each Monday it looks for a
+newer release, runs that release's installer and opens a pull request. Run it
+from the Actions tab to upgrade sooner. Each repository needs one setting. Under
+**Settings > Actions > General**, turn on **Allow GitHub Actions to create and
+approve pull requests**, or run this command as a repository admin.
+
+```sh
+gh api -X PUT repos/OWNER/REPO/actions/permissions/workflow \
+  -F can_approve_pull_request_reviews=true
+```
+
+GitHub holds the checks on these pull requests until someone with write access
+chooses **Approve workflows to run** in the merge box. If the queue is full, the
+pull request opens as a draft. A newer release closes the older upgrade PR, and a
+release whose PR you closed is not proposed again.
+
+GitHub does not let the automatic token push workflow files. When a release
+changes them, the pull request lists the commands that add them. The installer
+keeps an action pin that is newer than its own, so a Dependabot update is not
+undone.
 
 Codex and Cursor discover the instructions in the consumer's `AGENTS.md`.
 The block points to the same skills used by the Claude Code plugin. Read
@@ -148,7 +171,7 @@ or with the changes it ships. When CI passes on `main`, the
 a GitHub release with its changelog notes. It does nothing if the version is
 already published. If a run fails, fix the cause and rerun it. The next push to
 `main` that passes CI also retries.
-Consumers rerun the installer from the published tag.
+Consumer repositories then get an [upgrade pull request](#upgrades).
 
 Open **Run all repository checks** in the CI log to see which check failed.
 Use the command in its row to rerun it after fixing the problem.

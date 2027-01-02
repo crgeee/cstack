@@ -5,7 +5,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { consumerConfig, growthDefaults, queueLimit, showError } from './config.mjs';
-import { assertRelease } from './release.mjs';
+import { assertRelease, newer, releasePattern } from './release.mjs';
 
 const start = '<!-- cstack:start -->';
 const end = '<!-- cstack:end -->';
@@ -37,6 +37,17 @@ function upsertBlock(content, body) {
   if (first === -1 || last < first || content.indexOf(start, first + start.length) !== -1 ||
       content.indexOf(end, last + end.length) !== -1) throw new Error('Repair the cstack markers in AGENTS.md first');
   return content.slice(0, first) + block + content.slice(last + end.length);
+}
+
+// Dependabot may have moved a repository ahead of the template. Keep whichever pin is newer.
+function keepNewerPins(template, current) {
+  const pin = /uses: (actions\/[\w./-]+)@[a-f0-9]{40} # (v[\d.]+)/g;
+  const pins = new Map([...(current ?? '').matchAll(pin)].map((match) => [match[1], match]));
+  return template.replace(pin, (line, action, version) => {
+    const [own, , ownVersion] = pins.get(action) ?? [];
+    return own && [version, ownVersion].every((value) => releasePattern.test(value)) &&
+      newer(ownVersion, version) ? own : line;
+  });
 }
 
 function readPlain(root, path) {
@@ -75,7 +86,7 @@ try {
   const instructions = [
     '## cstack', '',
     `This repository pins cstack \`${release}\` in \`.cstack.json\`.`,
-    'The pinned cstack files are checked in under `.cstack/`. Upgrade them using the installer from a newer tag.',
+    'The pinned cstack files are checked in under `.cstack/`. The `cstack-upgrade` workflow proposes newer releases.',
     'Read [.cstack/overlay/house-rules.md](.cstack/overlay/house-rules.md) and the linked skills relevant to the task.',
     'Run `node .cstack/scripts/setup-pstack.mjs` for the upstream skills path. Use the pinned pstack skills for method.',
     'Repository-specific rules in AGENTS.md take precedence over cstack and pstack.',
@@ -95,11 +106,13 @@ try {
     return JSON.stringify(settings, null, 2) + '\n';
   });
   edit('.repo-growth.json', (current) => current ?? JSON.stringify(growthDefaults, null, 2) + '\n');
-  edit('.github/workflows/cstack.yml', (current) => {
-    if (current !== null && !current.startsWith(`${managedWorkflow}\n`))
-      throw new Error('.github/workflows/cstack.yml already exists and is managed by the repository');
-    return readFileSync(new URL('../templates/consumer-ci.yml', import.meta.url), 'utf8');
-  });
+  for (const [name, template] of [['cstack.yml', 'consumer-ci.yml'], ['cstack-upgrade.yml', 'consumer-upgrade.yml']]) {
+    edit(`.github/workflows/${name}`, (current) => {
+      if (current !== null && !current.startsWith(`${managedWorkflow}\n`))
+        throw new Error(`.github/workflows/${name} already exists and is managed by the repository`);
+      return keepNewerPins(readFileSync(new URL(`../templates/${template}`, import.meta.url), 'utf8'), current);
+    });
+  }
 
   const installed = readPlain(target, join(target, manifestPath));
   const previous = installed ? JSON.parse(installed).files : [];
