@@ -112,16 +112,17 @@ try {
         const files = warnBinaries(gitDirectory, operation, args);
         if (files.length) messages.push(`cstack: large binary files for git ${operation}: ${files.join(', ')}. Review what belongs in Git before proceeding.`);
       }
-      if (name === 'gh' && args.includes('pr') && args[args.indexOf('pr') + 1] === 'create') {
+      if (name === 'gh' && args.includes('pr') && args[args.indexOf('pr') + 1] === 'create' &&
+          !args.some((arg) => arg === '-d' || arg === '--draft' || arg === '--draft=true')) {
         const flag = args.findIndex((arg) => arg === '-R' || arg === '--repo');
         const repo = flag !== -1 ? args[flag + 1] : args.find((arg) => arg.startsWith('--repo='))?.slice(7);
         let root = directory;
         try { root = git(directory, 'rev-parse', '--show-toplevel').trimEnd(); } catch {}
         const limit = queueLimit(consumerConfig(root).maxOpenPRs);
         // The remote PR data contributes only a count to the local advisory.
-        const count = openPullRequests(directory, repo).length;
+        const count = openPullRequests(directory, repo).filter(({ isDraft }) => !isDraft).length;
         if (count >= limit)
-          messages.push(`cstack: PR queue is at its limit (${count}/${limit}). Opening another PR would exceed it.`);
+          messages.push(`cstack: PR queue is at its limit (${count}/${limit}). Open this one as a draft until another closes.`);
       }
     } catch {
       messages.push('cstack: could not complete the Bash advisory check. Run the relevant repository or PR queue check before proceeding.');

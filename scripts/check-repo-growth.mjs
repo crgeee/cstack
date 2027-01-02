@@ -29,6 +29,8 @@ try {
   const config = growthConfig();
   const base = git(['rev-parse', '--verify', '--end-of-options',
     `${process.env.REPO_GROWTH_BASE ?? config.base}^{commit}`]).trim();
+  if (git(['status', '--porcelain']))
+    console.log('Uncommitted changes are not counted. Commit them, then run this check again.');
   const files = filesAtHead(`${base}...HEAD`, config.allow);
   const total = files.reduce((sum, file) => sum + file.bytes, 0);
   const failures = files.filter(({ bytes }) => bytes > config.maxFileBytes)

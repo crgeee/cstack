@@ -36,6 +36,7 @@ test('growth enforces per-file, total and checkout budgets with literal paths', 
   };
   assert.match(usage(used), /Warning: Tracked files use/);
   assert.match(usage(used * 2), /^Tracked files use/m);
+  assert.match(usage(used), /Uncommitted changes are not counted/);
   git(cwd, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   writeFileSync(join(cwd, 'draft.bin'), Buffer.alloc(21, 1).fill(0, 0, 1));
   commit(cwd, 'Change binary');

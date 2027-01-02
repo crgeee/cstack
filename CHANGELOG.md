@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Changes the PR limit.** Only PRs ready for review count toward
+  `maxOpenPRs`. Drafts are listed but hold no place in the queue.
+- Say when the growth check is ignoring uncommitted changes.
+- Add a test strength skill, and release guidance for crash reports, launch
+  recovery, missing configuration and known gaps.
+- Correct the hosted CI guidance. Run times vary too much to judge a speed
+  change by one run.
 - Let routine Dependabot updates merge when CodeQL reports neutral, which it
   does on every Dependabot PR.
 
