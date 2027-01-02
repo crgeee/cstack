@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Tag and publish a GitHub release when a new version reaches `main` and passes
+  CI. The release command no longer creates a tag.
+
 ## 0.5.0
 
 - **Changes the PR limit.** Only PRs ready for review count toward

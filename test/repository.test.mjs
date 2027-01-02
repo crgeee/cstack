@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { pendingRelease } from '../maintenance/publish-release.mjs';
 import { commit, git, passed, repo, run, scratch, stub } from '../test-support/helpers.mjs';
 
 const { version } = JSON.parse(readFileSync(new URL('../.claude-plugin/plugin.json', import.meta.url), 'utf8'));
@@ -135,7 +136,7 @@ console.log(JSON.stringify([[{name:'v0.11.9'}], [{name:'v0.12.0'}, {name:'v1.0.0
   assert.doesNotMatch(result.stderr, /rc\.1/);
 });
 
-test('preparing a release commits the new versions and notes before tagging', (t) => {
+test('preparing a release commits the new versions and notes without tagging', (t) => {
   const cwd = repo(t);
   const script = fileURLToPath(new URL('../maintenance/prepare-release.mjs', import.meta.url));
   const prepare = () => spawnSync(process.execPath, [script, '0.4.0'], { cwd, encoding: 'utf8' });
@@ -144,18 +145,62 @@ test('preparing a release commits the new versions and notes before tagging', (t
   writeFileSync(join(cwd, 'package.json'), '{"version":"0.3.0"}\n');
   writeFileSync(join(cwd, 'package-lock.json'), '{"version":"0.3.0","packages":{"":{"version":"0.3.0"}}}\n');
   writeFileSync(join(cwd, 'CHANGELOG.md'), '# Changelog\n\n## Unreleased\n\n- A new check.\n\n## 0.3.0\n\n- Initial.\n');
+  writeFileSync(join(cwd, 'README.md'), 'Use v0.3.0.\n');
   assert.match(prepare().stderr, /Commit your changes/);
   assert.equal(git(cwd, 'tag', '--list'), '');
   const before = commit(cwd, 'Add release notes');
 
   passed(prepare());
-  assert.equal(git(cwd, 'rev-parse', 'v0.4.0^{commit}'), git(cwd, 'rev-parse', 'HEAD'));
+  assert.equal(git(cwd, 'tag', '--list'), '');
+  assert.equal(git(cwd, 'show', 'HEAD:README.md'), 'Use v0.4.0.');
   assert.equal(git(cwd, 'rev-parse', 'HEAD^'), before);
   for (const file of ['package.json', 'package-lock.json', '.claude-plugin/plugin.json']) {
-    assert.equal(JSON.parse(git(cwd, 'show', `v0.4.0:${file}`)).version, '0.4.0');
+    assert.equal(JSON.parse(git(cwd, 'show', `HEAD:${file}`)).version, '0.4.0');
   }
-  assert.equal(JSON.parse(git(cwd, 'show', 'v0.4.0:package-lock.json')).packages[''].version, '0.4.0');
-  assert.match(git(cwd, 'show', 'v0.4.0:CHANGELOG.md'), /## Unreleased\n\n## 0\.4\.0\n\n- A new check./);
+  assert.equal(JSON.parse(git(cwd, 'show', 'HEAD:package-lock.json')).packages[''].version, '0.4.0');
+  assert.match(git(cwd, 'show', 'HEAD:CHANGELOG.md'), /## Unreleased\n\n## 0\.4\.0\n\n- A new check./);
   assert.equal(git(cwd, 'status', '--porcelain'), '');
-  assert.match(prepare().stderr, /Tag v0\.4\.0 already exists/);
+  assert.match(prepare().stderr, /newer than v0\.4\.0/);
+});
+
+test('this repository can be released as it stands', () => {
+  assert.equal(pendingRelease().tag, release);
+});
+
+test('publishing creates one release at the tested commit with only its own notes', (t) => {
+  const cwd = scratch(t);
+  const script = fileURLToPath(new URL('../maintenance/publish-release.mjs', import.meta.url));
+  const call = join(cwd, 'call.json');
+  const PATH = stub(t, 'gh', `
+const args = process.argv.slice(2);
+if (args.includes('--slurp')) {
+  if (process.env.FIXTURE_LIST_ERROR) process.exit(1);
+  console.log(process.env.FIXTURE_RELEASES);
+} else {
+  require('node:fs').writeFileSync(${JSON.stringify(call)}, JSON.stringify(args));
+  console.log('{"html_url":"https://example.invalid/release"}');
+}
+`);
+  const publish = (releases, env = {}) => spawnSync(process.execPath, [script], { cwd, encoding: 'utf8',
+    env: { ...process.env, PATH, GITHUB_REPOSITORY: 'example/repo', RELEASE_SHA: 'abc123',
+      FIXTURE_RELEASES: JSON.stringify(releases), ...env } });
+  mkdirSync(join(cwd, '.claude-plugin'));
+  writeFileSync(join(cwd, '.claude-plugin/plugin.json'), '{"version":"0.4.0"}');
+  writeFileSync(join(cwd, 'package.json'), '{"version":"0.4.0"}');
+  writeFileSync(join(cwd, 'package-lock.json'), '{"version":"0.4.0","packages":{"":{"version":"0.4.0"}}}');
+  const changelog = join(cwd, 'CHANGELOG.md');
+
+  writeFileSync(changelog, '# Changelog\n\n## 0.4.0\n\n## 0.3.0\n\n- Old.\n');
+  assert.match(publish([[]]).stderr, /Add release notes/);
+  writeFileSync(changelog, '# Changelog\n\n## Unreleased\n\n- Later.\n\n## 0.4.0\n\n- New.\n\n## 0.3.0\n\n- Old.\n');
+  passed(publish([[], [{ tag_name: 'v0.4.0', draft: false }]]));
+  assert.equal(publish([], { FIXTURE_LIST_ERROR: '1' }).status, 2);
+  assert.equal(existsSync(call), false);
+
+  passed(publish([[{ tag_name: 'v0.3.0', draft: false }, { tag_name: 'v0.4.0', draft: true }]]));
+  const sent = JSON.parse(readFileSync(call, 'utf8'));
+  for (const field of ['tag_name=v0.4.0', 'target_commitish=abc123', 'body=- New.']) assert.ok(sent.includes(field), field);
+
+  writeFileSync(join(cwd, 'package.json'), '{"version":"0.5.0"}');
+  assert.match(publish([[]]).stderr, /must match/);
 });

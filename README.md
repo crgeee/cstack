@@ -34,9 +34,8 @@ project work.
 
 ### Codex and Cursor
 
-Clone cstack with an account that can read this repository. Check out a released
-tag, then run the installer against the target repository. Use `v0.5.0` once it
-has been published.
+Clone cstack and check out a released tag, then run the installer against the
+target repository. The current release is `v0.5.0`.
 
 ```sh
 gh repo clone crgeee/cstack /path/to/cstack
@@ -106,7 +105,7 @@ Tool versions are listed in `package.json` and locked in `package-lock.json`.
 | Add a learning. Use the [learnings intake skill](skills/learnings-intake/SKILL.md). Record the incident and check in the source repo first, then add the reusable rule, incident and check to the relevant cstack skill. | `npm test` | When an incident changes how we work |
 | Review a pstack update issue. Follow its compare link to open the PR, then review the changed instructions against the [house rules](overlay/house-rules.md). Merge when CI passes, the archive verifies and the instructions fit the rules. Close the issue after merging or declining the update. | `node scripts/pstack-diff.mjs OLD NEW` using the revisions from the issue | When the weekly workflow opens a review issue |
 | Update tools. Review the Dependabot PR and merge it when CI is green. | `npm ci` and `npm test` to check locally | Weekly PRs, after a 7-day wait for new versions |
-| Cut a release. Commit the notes under `Unreleased` in the [changelog](CHANGELOG.md). The release script moves them under the new version, updates the package and plugin versions, commits the changes and creates the matching `v` tag. | `npm run release -- 0.x.y` with the chosen version | When reviewed changes are ready to ship |
+| Cut a release. Commit the notes under `Unreleased` in the [changelog](CHANGELOG.md). The release script moves them under the new version, updates the package, plugin and README versions and commits the changes. Merging that commit publishes it. | `npm run release -- 0.x.y` with the chosen version | When reviewed changes are ready to ship |
 
 The [weekly workflow](.github/workflows/pstack-bump.yml) checks that two downloads
 of the same upstream revision match before proposing a checksum. On the pstack
@@ -117,10 +116,12 @@ CSTACK_CACHE="$(mktemp -d)" CSTACK_NO_GIT_FALLBACK=1 node scripts/setup-pstack.m
 ```
 
 `main` accepts changes only through pull requests. Run the release command on a
-clean branch after `npm test` passes, delete the local tag it creates with
-`git tag -d v0.x.y`, and merge the release commit in a PR. Then run the same
-command on the updated `main` to tag the merged commit, and publish it with
-`git push origin v0.x.y`.
+clean branch after `npm test` passes and merge the release commit in a PR, alone
+or with the changes it ships. When CI passes on `main`, the
+[release workflow](.github/workflows/release.yml) tags that commit and publishes
+a GitHub release with its changelog notes. It does nothing if the version is
+already published. If a run fails, fix the cause and rerun it. The next push to
+`main` that passes CI also retries.
 Consumers rerun the installer from the published tag.
 
 Open **Run all repository checks** in the CI log to see which check failed.
